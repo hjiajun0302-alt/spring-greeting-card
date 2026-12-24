@@ -6,7 +6,14 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;font-family:"PingFang SC","Microsoft YaHei",sans-serif;color:#fff;overflow:hidden;background:#0b1e3a;transition:background 2.5s}
 body.closed{background:#f7f3ea;color:#333}
-#sky{position:fixed;inset:0;width:100%;height:100%}
+#sky{position:fixed;inset:0;width:100%;height:100%;z-index:1;transition:opacity .8s}
+body.closed #sky{opacity:0}
+#pageBg{position:fixed;inset:0;z-index:0;opacity:0;transition:opacity 1s;background:#0b1e3a}
+body.open #pageBg{opacity:1}
+#pageBg .layer{position:absolute;inset:0;opacity:0;transition:opacity 1s;overflow:hidden}
+#pageBg .layer.on{opacity:1}
+#pageBg .layer:after{content:attr(data-glyph);position:absolute;right:-4vw;top:50%;transform:translateY(-54%);font-size:42vw;line-height:1;font-weight:700;color:#fff;opacity:.07;pointer-events:none}
+#pageBg .layer:before{content:attr(data-glyph);position:absolute;left:-6vw;bottom:-12vh;font-size:26vw;line-height:1;font-weight:700;color:#fff;opacity:.05;pointer-events:none}
 .lantern{position:fixed;top:-6px;width:54px;z-index:3;transform-origin:50% 0;animation:sway 4.5s ease-in-out infinite;transition:opacity 1.2s}
 .lantern.r{right:26px;animation-delay:-2.2s}.lantern.l{left:26px}
 body.closed .lantern{opacity:0}
@@ -62,6 +69,7 @@ button{border:1px solid rgba(243,217,139,.7);background:rgba(122,20,32,.85);colo
 #ritual .small{font-size:13px;opacity:.85;letter-spacing:.2em}
 </style></head>
 <body class="open">
+<div id="pageBg"><div class="layer on" id="bgA"></div><div class="layer" id="bgB"></div></div>
 <canvas id="sky"></canvas>
 <svg class="lantern l" viewBox="0 0 60 90"><line x1="30" y1="0" x2="30" y2="14" stroke="#c9a227" stroke-width="2"/><ellipse cx="30" cy="42" rx="24" ry="27" fill="#c22f3d" stroke="#e8c96a" stroke-width="2"/><ellipse cx="30" cy="42" rx="12" ry="27" fill="none" stroke="#e8c96a"/><text x="30" y="50" text-anchor="middle" font-size="18" fill="#ffe9b0">福</text><line x1="30" y1="69" x2="30" y2="88" stroke="#e8c96a" stroke-width="3"/></svg>
 <svg class="lantern r" viewBox="0 0 60 90"><line x1="30" y1="0" x2="30" y2="14" stroke="#c9a227" stroke-width="2"/><ellipse cx="30" cy="42" rx="24" ry="27" fill="#c22f3d" stroke="#e8c96a" stroke-width="2"/><ellipse cx="30" cy="42" rx="12" ry="27" fill="none" stroke="#e8c96a"/><text x="30" y="50" text-anchor="middle" font-size="18" fill="#ffe9b0">春</text><line x1="30" y1="69" x2="30" y2="88" stroke="#e8c96a" stroke-width="3"/></svg>
@@ -103,6 +111,22 @@ const COVERS=[
 ["lion","舞狮贺岁","#e0b84f","#6e1420","狮","舞狮贺岁，鸿运当头"],
 ["tanghulu","糖葫芦庙会","#c22f3d","#57141c","糖","甜甜蜜蜜，红红火火"]];
 const PHOTOS=["示例照片 · 全家福","示例照片 · 年年有余","示例照片 · 熊猫灯笼","示例照片 · 梅花报春"];
+
+const PAGE_BG={
+fu:{g:'福',c:['#ffd97a','#ffb35c','#fff3c9','#ff8a7a'],bg:'radial-gradient(65% 55% at 50% -5%,rgba(255,190,80,.5),transparent 70%),radial-gradient(40% 35% at 85% 85%,rgba(190,60,50,.28),transparent 70%),linear-gradient(180deg,#241536 0%,#101d3d 58%,#2a1c33 100%)'},
+koi:{g:'鱼',c:['#9fe8dd','#ffd97a','#fff3c9','#7ac7ff'],bg:'repeating-radial-gradient(circle at 18% 88%,transparent 0 42px,rgba(130,225,210,.09) 43px 44px,transparent 45px 86px),radial-gradient(60% 50% at 80% 0%,rgba(40,170,170,.42),transparent 70%),linear-gradient(180deg,#06283a 0%,#07304a 55%,#0a2a3a 100%)'},
+plum:{g:'梅',c:['#ffc2d4','#ff8fab','#fff0f3','#ffd97a'],bg:'linear-gradient(115deg,transparent 55%,rgba(255,170,195,.14) 56%,transparent 62%),linear-gradient(65deg,transparent 70%,rgba(255,170,195,.10) 71%,transparent 77%),radial-gradient(55% 45% at 15% 0%,rgba(230,130,165,.4),transparent 70%),linear-gradient(180deg,#2c1830 0%,#1c1c3d 60%,#33202f 100%)'},
+panda:{g:'竹',c:['#ffe1a8','#ffb35c','#d8f3c9','#fff3c9'],bg:'repeating-linear-gradient(90deg,transparent 0 72px,rgba(140,210,150,.10) 73px 78px,transparent 79px 150px),radial-gradient(55% 50% at 50% 0%,rgba(255,180,90,.42),transparent 70%),linear-gradient(180deg,#12291e 0%,#0d2130 60%,#1d2b1c 100%)'},
+papercut:{g:'花',c:['#ff9d8a','#ffd97a','#fff3c9','#ff8fab'],bg:'repeating-linear-gradient(45deg,rgba(255,120,110,.07) 0 2px,transparent 2px 34px),repeating-linear-gradient(-45deg,rgba(255,120,110,.07) 0 2px,transparent 2px 34px),radial-gradient(60% 50% at 50% 0%,rgba(190,50,60,.42),transparent 72%),linear-gradient(180deg,#2a1226 0%,#141b38 62%,#2e1622 100%)'},
+caishen:{g:'财',c:['#ffe28a','#ffb35c','#fff3c9','#ffd97a'],bg:'radial-gradient(circle at 12% 22%,rgba(255,210,100,.35) 0 14px,transparent 15px),radial-gradient(circle at 88% 30%,rgba(255,210,100,.28) 0 10px,transparent 11px),radial-gradient(circle at 78% 82%,rgba(255,210,100,.3) 0 16px,transparent 17px),radial-gradient(65% 55% at 50% -5%,rgba(255,185,70,.5),transparent 70%),linear-gradient(180deg,#2b1d10 0%,#1a1c36 60%,#33220f 100%)'},
+persimmon:{g:'柿',c:['#ffb37a','#ff8a5c','#ffe1a8','#fff3c9'],bg:'radial-gradient(circle at 14% 18%,rgba(255,140,70,.4) 0 22px,transparent 34px),radial-gradient(circle at 86% 24%,rgba(255,140,70,.32) 0 16px,transparent 26px),radial-gradient(60% 50% at 50% 0%,rgba(240,120,60,.42),transparent 70%),linear-gradient(180deg,#2e1a24 0%,#191c3a 60%,#3a2018 100%)'},
+lion:{g:'狮',c:['#ffd97a','#ff7a5c','#fff3c9','#ffb35c'],bg:'repeating-radial-gradient(circle at 50% 42%,transparent 0 90px,rgba(255,170,80,.08) 91px 93px,transparent 94px 180px),radial-gradient(65% 55% at 50% 0%,rgba(220,80,55,.45),transparent 72%),linear-gradient(180deg,#2c1420 0%,#171a38 60%,#381a1c 100%)'},
+tanghulu:{g:'糖',c:['#ffb3a0','#ffd97a','#fff3c9','#ff8fab'],bg:'radial-gradient(circle at 10% 30%,rgba(255,190,110,.5) 0 18px,transparent 42px),radial-gradient(circle at 90% 22%,rgba(255,150,130,.45) 0 14px,transparent 36px),radial-gradient(circle at 82% 78%,rgba(255,205,120,.4) 0 20px,transparent 48px),radial-gradient(circle at 18% 84%,rgba(255,170,150,.35) 0 12px,transparent 32px),linear-gradient(180deg,#1c1838 0%,#101d3d 58%,#33202a 100%)'}};
+let bgFlip=false;
+function setPageBg(id){const t=PAGE_BG[id];if(!t)return;
+  const show=document.getElementById(bgFlip?'bgA':'bgB'),hide=document.getElementById(bgFlip?'bgB':'bgA');
+  show.style.background=t.bg;show.dataset.glyph=t.g;show.classList.add('on');hide.classList.remove('on');bgFlip=!bgFlip;
+  if(window.__fwColors)window.__fwColors=t.c;}
 let cur=0;
 const coversEl=document.getElementById('covers');
 COVERS.forEach((c,i)=>{
@@ -113,7 +137,7 @@ COVERS.forEach((c,i)=>{
 let busy=false;
 function select(i){
   if(busy||i===cur&&document.body.classList.contains('open'))return;
-  cur=i;const c=COVERS[i];
+  cur=i;const c=COVERS[i];setPageBg(c[0]);
   document.documentElement.style.setProperty('--accent',c[2]);
   document.documentElement.style.setProperty('--deep',c[3]);
   document.getElementById('right').dataset.motif=c[4];
@@ -131,7 +155,7 @@ function openCard(){document.body.classList.add('open');document.body.classList.
 function closeCard(){document.body.classList.remove('open');document.body.classList.add('closed');
   document.getElementById('toggleBtn').textContent='打开贺卡';}
 document.getElementById('toggleBtn').onclick=()=>{if(busy)return;busy=true;document.body.classList.contains('open')?closeCard():openCard();setTimeout(()=>busy=false,1050);};
-document.getElementById('coverImg').src='covers/fu.svg';
+document.getElementById('coverImg').src='covers/fu.svg';setPageBg('fu');
 document.getElementById('ritualBtn').onclick=()=>{closeCard();document.getElementById('ritual').classList.add('show');};
 document.getElementById('ritualOpen').onclick=()=>{document.getElementById('ritual').classList.remove('show');setTimeout(openCard,150);};
 /* drag tilt */
@@ -161,16 +185,13 @@ let W,H,parts=[],rockets=[],stars=[];
 function resize(){W=cv.width=innerWidth*devicePixelRatio;H=cv.height=innerHeight*devicePixelRatio;
   stars=Array.from({length:130},()=>({x:Math.random()*W,y:Math.random()*H*.75,r:Math.random()*1.4+.4,p:Math.random()*6.28}));}
 resize();addEventListener('resize',resize);
-const COLORS=['#ffd97a','#ff8a7a','#fff3c9','#9fd8ff','#ffb3d9','#b6ffc9'];
-function burst(n){for(let i=0;i<n;i++)rockets.push({x:W*(.15+Math.random()*.7),y:H,vy:-(H*.011+Math.random()*H*.004),ty:H*(.12+Math.random()*.35),c:COLORS[Math.random()*COLORS.length|0]});}
+window.__fwColors=PAGE_BG[COVERS[cur][0]].c;const COLORS=window.__fwColors;
+function burst(n){for(let i=0;i<n;i++)rockets.push({x:W*(.15+Math.random()*.7),y:H,vy:-(H*.011+Math.random()*H*.004),ty:H*(.12+Math.random()*.35),c:window.__fwColors[Math.random()*window.__fwColors.length|0]});}
 setInterval(()=>{if(document.body.classList.contains('open'))burst(1);},900);burst(4);
 let t=0;
 (function loop(){requestAnimationFrame(loop);t+=.016;
   const open=document.body.classList.contains('open');
-  const g=ctx.createLinearGradient(0,0,0,H);
-  if(open){g.addColorStop(0,'#081630');g.addColorStop(.6,'#12305e');g.addColorStop(1,'#3a2c4e');}
-  else{g.addColorStop(0,'#f7f3ea');g.addColorStop(1,'#efe6d4');}
-  ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  ctx.clearRect(0,0,W,H);
   if(open){ctx.fillStyle='#fff';stars.forEach(s=>{ctx.globalAlpha=.35+.55*Math.abs(Math.sin(t+s.p));ctx.beginPath();ctx.arc(s.x,s.y,s.r*devicePixelRatio,0,6.28);ctx.fill();});ctx.globalAlpha=1;}
   rockets=rockets.filter(r=>{r.y+=r.vy;ctx.fillStyle=r.c;ctx.beginPath();ctx.arc(r.x,r.y,2*devicePixelRatio,0,6.28);ctx.fill();
     if(r.y<=r.ty){for(let i=0;i<130;i++){const a=Math.random()*6.28,v=(Math.random()*.9+.25)*H*.0035;
