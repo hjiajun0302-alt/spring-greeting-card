@@ -14,25 +14,26 @@ body.closed .lantern{opacity:0}
 #stage{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:2;padding-bottom:118px}
 h1{font-size:17px;letter-spacing:.35em;margin:0 0 4px;font-weight:600;text-shadow:0 1px 8px rgba(0,0,0,.4)}
 #sub{font-size:12px;opacity:.85;margin-bottom:14px;letter-spacing:.15em}
-#scene{transition:transform 1.2s;perspective:1400px;width:min(94vw,560px);aspect-ratio:10/7.8}
+#scene{transition:transform 1s cubic-bezier(.3,.7,.3,1);perspective:1400px;width:min(94vw,560px);aspect-ratio:10/7.8}
 #card{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .25s ease-out}
-.page{position:absolute;top:0;width:50%;height:100%;border-radius:6px;overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.45)}
-#left{left:0;background:#fdf8ec;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:14px}
-#left .frame{width:82%;aspect-ratio:1;border:3px solid var(--accent,#c9a227);outline:1px solid #e8dcc0;outline-offset:4px;overflow:hidden;background:#eee}
-#left .frame img{width:100%;height:100%;object-fit:cover;display:block}
-#left .cap{font-size:12px;color:#8a7a55;letter-spacing:.2em}
+.page{position:absolute;top:0;width:50%;height:100%;border-radius:6px;overflow:hidden}
+#left,#right{box-shadow:0 18px 50px rgba(0,0,0,.45)}
+#left{left:0;background:linear-gradient(160deg,#fffdf4,#f7ecd2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:14px}
+.frame{width:82%;aspect-ratio:1;border:3px solid var(--accent,#c9a227);outline:1px solid #e8dcc0;outline-offset:4px;overflow:hidden;background:#f7ecd2}
+.frame img{width:100%;height:100%;object-fit:cover;display:block}
+.cap{font-size:12px;color:#8a7a55;letter-spacing:.2em}
 #right{right:0;background:linear-gradient(160deg,#fffdf4,#f7ecd2);color:#4a3a20;padding:16px 15px;overflow:hidden}
 #right:before{content:attr(data-motif);position:absolute;right:-8px;bottom:-26px;font-size:105px;font-weight:700;color:var(--accent,#c9a227);opacity:.18;line-height:1}
 #right .to{text-align:left;font-size:14px;margin-bottom:9px}
 #right .msg{text-align:left;text-indent:2em;line-height:1.75;font-size:13px;letter-spacing:.04em}
 #right .theme-line{margin-top:9px;color:var(--deep,#7a1420);font-size:13px;letter-spacing:.25em;text-indent:0}
 #right .sign{text-align:right;margin-top:10px;font-size:13px;line-height:1.7}
-#cover{left:50%;transform-origin:left center;transform:rotateY(0deg);transition:transform 1.4s cubic-bezier(.3,.7,.3,1);z-index:5;backface-visibility:hidden;background:#a91f28}
-#cover img{width:100%;height:100%;object-fit:cover;display:block}
-#cover .back{position:absolute;inset:0;background:linear-gradient(150deg,var(--deep,#7a1420),#2a0d12);transform:rotateY(180deg);backface-visibility:hidden;display:flex;align-items:center;justify-content:center;color:#f3d98b;font-size:44px}
-body.open #cover{transform:rotateY(-168deg)}
-body.closed #left{opacity:0}
-#left{transition:opacity .6s}
+#cover{left:50%;transform-origin:left center;transform:rotateY(0deg);transition:transform 1s cubic-bezier(.3,.7,.3,1);z-index:5;transform-style:preserve-3d;will-change:transform;overflow:visible}
+#cover>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;border-radius:6px;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+#cover .back{position:absolute;inset:0;background:linear-gradient(160deg,#fffdf4,#f7ecd2);transform:rotateY(180deg);backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:14px;box-shadow:0 18px 50px rgba(0,0,0,.45)}
+body.open #cover{transform:rotateY(-180deg)}
+body.closed #left{visibility:hidden;transition:visibility 0s linear 1s}
+#left{transition:visibility 0s}
 body.closed #scene{transform:translateX(-17%)}
 #bar{position:fixed;left:0;right:0;bottom:0;z-index:6;padding:8px 10px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(5,12,28,.75) 30%)}
 body.closed #bar{background:linear-gradient(transparent,rgba(247,243,234,.9) 30%)}
@@ -68,14 +69,13 @@ button{border:1px solid rgba(243,217,139,.7);background:rgba(122,20,32,.85);colo
 <div id="stage">
   <h1>春节贺卡</h1><div id="sub">拖动卡片 · 点下方换封面</div>
   <div id="scene"><div id="card">
-    <div class="page" id="left"><div class="frame"><img id="innerPhoto" src="photos/photo-1.svg" alt="示例照片"></div><div class="cap">示例照片</div></div>
     <div class="page" id="right" data-motif="福">
       <div class="to">给爸爸妈妈：</div>
       <div class="msg">新的一年，愿家里灯火常明，饭菜常香。你们身体健健康康，我在外头就安心。等我回家，咱们好好过个年。</div>
       <div class="theme-line" id="themeLine">福满人间，岁岁平安</div>
       <div class="sign">新春大吉<br>—— 孩子敬上</div>
     </div>
-    <div class="page" id="cover"><img id="coverImg" alt="贺卡封面"><div class="back" id="coverBack">福</div></div>
+    <div class="page" id="cover"><img id="coverImg" alt="贺卡封面"><div class="back"><div class="frame"><img id="innerPhoto" src="photos/photo-1.svg" alt="示例照片"></div><div class="cap">示例照片</div></div></div>
   </div></div>
 </div>
 
@@ -110,35 +110,37 @@ COVERS.forEach((c,i)=>{
   d.innerHTML=`<img loading="lazy" src="covers/${c[0]}-thumb.svg" alt="${c[1]}"><span>${c[1]}</span>`;
   d.onclick=()=>select(i);coversEl.appendChild(d);
 });
+let busy=false;
 function select(i){
+  if(busy||i===cur&&document.body.classList.contains('open'))return;
   cur=i;const c=COVERS[i];
   document.documentElement.style.setProperty('--accent',c[2]);
   document.documentElement.style.setProperty('--deep',c[3]);
   document.getElementById('right').dataset.motif=c[4];
-  document.getElementById('coverBack').textContent=c[4];
   document.getElementById('themeLine').textContent=c[5];
   document.querySelectorAll('.thumb').forEach((t,j)=>t.classList.toggle('on',j==i));
   const img=document.getElementById('coverImg');
   const wasOpen=document.body.classList.contains('open');
-  if(wasOpen){document.body.classList.remove('open');document.body.classList.add('closed');
-    setTimeout(()=>{img.src=`covers/${c[0]}.svg`;img.onload=()=>setTimeout(openCard,250);},650);}
-  else img.src=`covers/${c[0]}.svg`;
+  const pre=new Image();pre.src=`covers/${c[0]}.svg`;
+  if(wasOpen){busy=true;closeCard();
+    setTimeout(()=>{img.src=pre.src;setTimeout(()=>{openCard();busy=false;},120);},1050);}
+  else img.src=pre.src;
 }
 function openCard(){document.body.classList.add('open');document.body.classList.remove('closed');
   document.getElementById('toggleBtn').textContent='合上贺卡';burst(3);}
 function closeCard(){document.body.classList.remove('open');document.body.classList.add('closed');
   document.getElementById('toggleBtn').textContent='打开贺卡';}
-document.getElementById('toggleBtn').onclick=()=>document.body.classList.contains('open')?closeCard():openCard();
+document.getElementById('toggleBtn').onclick=()=>{if(busy)return;busy=true;document.body.classList.contains('open')?closeCard():openCard();setTimeout(()=>busy=false,1050);};
 document.getElementById('coverImg').src='covers/fu.svg';
 document.getElementById('ritualBtn').onclick=()=>{closeCard();document.getElementById('ritual').classList.add('show');};
 document.getElementById('ritualOpen').onclick=()=>{document.getElementById('ritual').classList.remove('show');setTimeout(openCard,150);};
 /* drag tilt */
 const card=document.getElementById('card');let drag=null;
-addEventListener('pointerdown',e=>{if(e.target.closest('button,.thumb,#lightbox'))return;drag={x:e.clientX,y:e.clientY};});
+addEventListener('pointerdown',e=>{if(e.target.closest('button,.thumb,#lightbox,#stylePanel'))return;drag={x:e.clientX,y:e.clientY};card.style.transition='none';});
 addEventListener('pointermove',e=>{if(!drag)return;
   const dx=(e.clientX-drag.x)/innerWidth,dy=(e.clientY-drag.y)/innerHeight;
   card.style.transform=`rotateY(${dx*36}deg) rotateX(${-dy*22}deg)`;});
-addEventListener('pointerup',()=>{drag=null;card.style.transform='';});
+addEventListener('pointerup',()=>{drag=null;card.style.transition='';card.style.transform='';});
 /* lightbox flip */
 let lb=0,flipped=false;
 const lbEl=document.getElementById('lightbox'),flipInner=document.getElementById('flipInner');
