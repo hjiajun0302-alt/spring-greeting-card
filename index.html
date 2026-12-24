@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>春节3D定制贺卡 · 样卡</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:"PingFang SC","Microsoft YaHei",sans-serif;color:#fff;overflow:hidden;background:#0b1e3a;transition:background 2.5s}
+body.closed{background:#f7f3ea;color:#333}
+#sky{position:fixed;inset:0;width:100%;height:100%}
+.lantern{position:fixed;top:-6px;width:54px;z-index:3;transform-origin:50% 0;animation:sway 4.5s ease-in-out infinite;transition:opacity 1.2s}
+.lantern.r{right:26px;animation-delay:-2.2s}.lantern.l{left:26px}
+body.closed .lantern{opacity:0}
+@keyframes sway{0%,100%{transform:rotate(3.5deg)}50%{transform:rotate(-3.5deg)}}
+#stage{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:2;padding-bottom:118px}
+h1{font-size:17px;letter-spacing:.35em;margin:0 0 4px;font-weight:600;text-shadow:0 1px 8px rgba(0,0,0,.4)}
+#sub{font-size:12px;opacity:.85;margin-bottom:14px;letter-spacing:.15em}
+#scene{transition:transform 1.2s;perspective:1400px;width:min(94vw,560px);aspect-ratio:10/7.8}
+#card{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .25s ease-out}
+.page{position:absolute;top:0;width:50%;height:100%;border-radius:6px;overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.45)}
+#left{left:0;background:#fdf8ec;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:14px}
+#left .frame{width:82%;aspect-ratio:1;border:3px solid var(--accent,#c9a227);outline:1px solid #e8dcc0;outline-offset:4px;overflow:hidden;background:#eee}
+#left .frame img{width:100%;height:100%;object-fit:cover;display:block}
+#left .cap{font-size:12px;color:#8a7a55;letter-spacing:.2em}
+#right{right:0;background:linear-gradient(160deg,#fffdf4,#f7ecd2);color:#4a3a20;padding:16px 15px;overflow:hidden}
+#right:before{content:attr(data-motif);position:absolute;right:-8px;bottom:-26px;font-size:105px;font-weight:700;color:var(--accent,#c9a227);opacity:.18;line-height:1}
+#right .to{text-align:left;font-size:14px;margin-bottom:9px}
+#right .msg{text-align:left;text-indent:2em;line-height:1.75;font-size:13px;letter-spacing:.04em}
+#right .theme-line{margin-top:9px;color:var(--deep,#7a1420);font-size:13px;letter-spacing:.25em;text-indent:0}
+#right .sign{text-align:right;margin-top:10px;font-size:13px;line-height:1.7}
+#cover{left:50%;transform-origin:left center;transform:rotateY(0deg);transition:transform 1.4s cubic-bezier(.3,.7,.3,1);z-index:5;backface-visibility:hidden;background:#a91f28}
+#cover img{width:100%;height:100%;object-fit:cover;display:block}
+#cover .back{position:absolute;inset:0;background:linear-gradient(150deg,var(--deep,#7a1420),#2a0d12);transform:rotateY(180deg);backface-visibility:hidden;display:flex;align-items:center;justify-content:center;color:#f3d98b;font-size:44px}
+body.open #cover{transform:rotateY(-168deg)}
+body.closed #left{opacity:0}
+#left{transition:opacity .6s}
+body.closed #scene{transform:translateX(-17%)}
+#bar{position:fixed;left:0;right:0;bottom:0;z-index:6;padding:8px 10px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(5,12,28,.75) 30%)}
+body.closed #bar{background:linear-gradient(transparent,rgba(247,243,234,.9) 30%)}
+#covers{display:flex;gap:8px;overflow-x:auto;padding:4px 2px;scrollbar-width:none}
+#covers::-webkit-scrollbar{display:none}
+.thumb{flex:0 0 auto;width:52px;text-align:center;cursor:pointer;opacity:.75}
+.thumb img{width:52px;height:73px;object-fit:cover;border-radius:5px;border:2px solid transparent;display:block}
+.thumb span{font-size:10px;display:block;margin-top:3px;white-space:nowrap}
+.thumb.on{opacity:1}.thumb.on img{border-color:#f3d98b}
+#btns{display:flex;gap:10px;justify-content:center;margin-top:8px}
+button{border:1px solid rgba(243,217,139,.7);background:rgba(122,20,32,.85);color:#ffe9b0;padding:9px 20px;border-radius:999px;font-size:14px;letter-spacing:.15em;cursor:pointer}
+#photoBtn{position:fixed;left:14px;bottom:156px;z-index:6;padding:8px 14px;font-size:13px}
+#lightbox{position:fixed;inset:0;z-index:20;background:rgba(8,8,18,.88);backdrop-filter:blur(6px);display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px}
+#lightbox.show{display:flex}
+#flip{width:min(78vw,380px);aspect-ratio:1;perspective:1000px}
+#flipInner{width:100%;height:100%;position:relative;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.3,.7,.3,1)}
+#flipInner.go{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;border:4px solid #e8c96a;border-radius:8px;overflow:hidden;box-shadow:0 0 60px rgba(232,201,106,.55)}
+.face img{width:100%;height:100%;object-fit:cover;display:block}
+.face.b{transform:rotateY(180deg)}
+#lbLabel{letter-spacing:.25em;font-size:14px;color:#ffe9b0}
+#lbBtns{display:flex;gap:12px}
+#ritual{position:fixed;inset:0;z-index:30;display:none;flex-direction:column;align-items:center;justify-content:center;gap:20px;background:radial-gradient(circle at 50% 40%,rgba(122,20,32,.25),rgba(5,10,26,.72));text-align:center}
+#ritual.show{display:flex}
+#ritual .big{font-size:26px;letter-spacing:.4em;color:#ffe9b0}
+#ritual .small{font-size:13px;opacity:.85;letter-spacing:.2em}
+</style></head>
+<body class="open">
+<canvas id="sky"></canvas>
+<svg class="lantern l" viewBox="0 0 60 90"><line x1="30" y1="0" x2="30" y2="14" stroke="#c9a227" stroke-width="2"/><ellipse cx="30" cy="42" rx="24" ry="27" fill="#c22f3d" stroke="#e8c96a" stroke-width="2"/><ellipse cx="30" cy="42" rx="12" ry="27" fill="none" stroke="#e8c96a"/><text x="30" y="50" text-anchor="middle" font-size="18" fill="#ffe9b0">福</text><line x1="30" y1="69" x2="30" y2="88" stroke="#e8c96a" stroke-width="3"/></svg>
+<svg class="lantern r" viewBox="0 0 60 90"><line x1="30" y1="0" x2="30" y2="14" stroke="#c9a227" stroke-width="2"/><ellipse cx="30" cy="42" rx="24" ry="27" fill="#c22f3d" stroke="#e8c96a" stroke-width="2"/><ellipse cx="30" cy="42" rx="12" ry="27" fill="none" stroke="#e8c96a"/><text x="30" y="50" text-anchor="middle" font-size="18" fill="#ffe9b0">春</text><line x1="30" y1="69" x2="30" y2="88" stroke="#e8c96a" stroke-width="3"/></svg>
+
+<div id="stage">
+  <h1>春节贺卡</h1><div id="sub">拖动卡片 · 点下方换封面</div>
+  <div id="scene"><div id="card">
+    <div class="page" id="left"><div class="frame"><img id="innerPhoto" src="photos/photo-1.svg" alt="示例照片"></div><div class="cap">示例照片</div></div>
+    <div class="page" id="right" data-motif="福">
+      <div class="to">给爸爸妈妈：</div>
+      <div class="msg">新的一年，愿家里灯火常明，饭菜常香。你们身体健健康康，我在外头就安心。等我回家，咱们好好过个年。</div>
+      <div class="theme-line" id="themeLine">福满人间，岁岁平安</div>
+      <div class="sign">新春大吉<br>—— 孩子敬上</div>
+    </div>
+    <div class="page" id="cover"><img id="coverImg" alt="贺卡封面"><div class="back" id="coverBack">福</div></div>
+  </div></div>
+</div>
+
+<button id="photoBtn">看照片</button>
+<div id="bar"><div id="covers"></div>
+<div id="btns"><button id="toggleBtn">合上贺卡</button><button id="ritualBtn">仪式揭晓</button></div></div>
+
+<div id="ritual"><div class="big">一封新春贺卡</div><div class="small">有人为你准备了祝福</div><button id="ritualOpen">打开贺卡</button></div>
+
+<div id="lightbox">
+  <div id="flip"><div id="flipInner"><div class="face f"><img id="lbA"></div><div class="face b"><img id="lbB"></div></div></div>
+  <div id="lbLabel"></div>
+  <div id="lbBtns"><button id="lbPrev">上一张</button><button id="lbClose">关闭</button><button id="lbNext">下一张</button></div>
+</div>
+
+<script>
+const COVERS=[
+["fu","红金福字","#c9a227","#7a1420","福","福满人间，岁岁平安"],
+["koi","年年有余","#1f7a72","#0d3b4c","鱼","年年有余，富足常乐"],
+["plum","梅花报春","#c25e7e","#4a2438","梅","喜鹊登梅，春报平安"],
+["panda","熊猫灯笼","#d98a2b","#3d2c14","灯","团团圆圆，灯火可亲"],
+["papercut","窗花牡丹","#b3272d","#5c1216","花","花开富贵，吉祥如意"],
+["caishen","财神送福","#c9a227","#5c3a08","财","财神送福，招财进宝"],
+["persimmon","柿柿如意","#d96c27","#572a0e","柿","柿柿如意，事事顺心"],
+["lion","舞狮贺岁","#e0b84f","#6e1420","狮","舞狮贺岁，鸿运当头"],
+["tanghulu","糖葫芦庙会","#c22f3d","#57141c","糖","甜甜蜜蜜，红红火火"]];
+const PHOTOS=["示例照片 · 全家福","示例照片 · 年年有余","示例照片 · 熊猫灯笼","示例照片 · 梅花报春"];
+let cur=0;
+const coversEl=document.getElementById('covers');
+COVERS.forEach((c,i)=>{
+  const d=document.createElement('div');d.className='thumb'+(i==0?' on':'');
+  d.innerHTML=`<img loading="lazy" src="covers/${c[0]}-thumb.svg" alt="${c[1]}"><span>${c[1]}</span>`;
+  d.onclick=()=>select(i);coversEl.appendChild(d);
+});
+function select(i){
+  cur=i;const c=COVERS[i];
+  document.documentElement.style.setProperty('--accent',c[2]);
+  document.documentElement.style.setProperty('--deep',c[3]);
+  document.getElementById('right').dataset.motif=c[4];
+  document.getElementById('coverBack').textContent=c[4];
+  document.getElementById('themeLine').textContent=c[5];
+  document.querySelectorAll('.thumb').forEach((t,j)=>t.classList.toggle('on',j==i));
+  const img=document.getElementById('coverImg');
+  const wasOpen=document.body.classList.contains('open');
+  if(wasOpen){document.body.classList.remove('open');document.body.classList.add('closed');
+    setTimeout(()=>{img.src=`covers/${c[0]}.svg`;img.onload=()=>setTimeout(openCard,250);},650);}
+  else img.src=`covers/${c[0]}.svg`;
+}
+function openCard(){document.body.classList.add('open');document.body.classList.remove('closed');
+  document.getElementById('toggleBtn').textContent='合上贺卡';burst(3);}
+function closeCard(){document.body.classList.remove('open');document.body.classList.add('closed');
+  document.getElementById('toggleBtn').textContent='打开贺卡';}
+document.getElementById('toggleBtn').onclick=()=>document.body.classList.contains('open')?closeCard():openCard();
+document.getElementById('coverImg').src='covers/fu.svg';
+document.getElementById('ritualBtn').onclick=()=>{closeCard();document.getElementById('ritual').classList.add('show');};
+document.getElementById('ritualOpen').onclick=()=>{document.getElementById('ritual').classList.remove('show');setTimeout(openCard,150);};
+/* drag tilt */
+const card=document.getElementById('card');let drag=null;
+addEventListener('pointerdown',e=>{if(e.target.closest('button,.thumb,#lightbox'))return;drag={x:e.clientX,y:e.clientY};});
+addEventListener('pointermove',e=>{if(!drag)return;
+  const dx=(e.clientX-drag.x)/innerWidth,dy=(e.clientY-drag.y)/innerHeight;
+  card.style.transform=`rotateY(${dx*36}deg) rotateX(${-dy*22}deg)`;});
+addEventListener('pointerup',()=>{drag=null;card.style.transform='';});
+/* lightbox flip */
+let lb=0,flipped=false;
+const lbEl=document.getElementById('lightbox'),flipInner=document.getElementById('flipInner');
+function lbShow(i,flip){
+  lb=(i+PHOTOS.length)%PHOTOS.length;
+  const front=document.getElementById(flipped?'lbB':'lbA');
+  front.src=`photos/photo-${lb}.svg`;
+  document.getElementById('lbLabel').textContent=PHOTOS[lb]+`（${lb+1}/4）`;
+  if(flip){flipped=!flipped;flipInner.classList.toggle('go',flipped);}
+}
+document.getElementById('photoBtn').onclick=()=>{lbEl.classList.add('show');lbShow(0,false);};
+document.getElementById('lbClose').onclick=()=>lbEl.classList.remove('show');
+document.getElementById('lbNext').onclick=()=>lbShow(lb+1,true);
+document.getElementById('lbPrev').onclick=()=>lbShow(lb-1,true);
+/* fireworks + stars */
+const cv=document.getElementById('sky'),ctx=cv.getContext('2d');
+let W,H,parts=[],rockets=[],stars=[];
+function resize(){W=cv.width=innerWidth*devicePixelRatio;H=cv.height=innerHeight*devicePixelRatio;
+  stars=Array.from({length:130},()=>({x:Math.random()*W,y:Math.random()*H*.75,r:Math.random()*1.4+.4,p:Math.random()*6.28}));}
+resize();addEventListener('resize',resize);
+const COLORS=['#ffd97a','#ff8a7a','#fff3c9','#9fd8ff','#ffb3d9','#b6ffc9'];
+function burst(n){for(let i=0;i<n;i++)rockets.push({x:W*(.15+Math.random()*.7),y:H,vy:-(H*.011+Math.random()*H*.004),ty:H*(.12+Math.random()*.35),c:COLORS[Math.random()*COLORS.length|0]});}
+setInterval(()=>{if(document.body.classList.contains('open'))burst(1);},900);burst(4);
+let t=0;
+(function loop(){requestAnimationFrame(loop);t+=.016;
+  const open=document.body.classList.contains('open');
+  const g=ctx.createLinearGradient(0,0,0,H);
+  if(open){g.addColorStop(0,'#081630');g.addColorStop(.6,'#12305e');g.addColorStop(1,'#3a2c4e');}
+  else{g.addColorStop(0,'#f7f3ea');g.addColorStop(1,'#efe6d4');}
+  ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  if(open){ctx.fillStyle='#fff';stars.forEach(s=>{ctx.globalAlpha=.35+.55*Math.abs(Math.sin(t+s.p));ctx.beginPath();ctx.arc(s.x,s.y,s.r*devicePixelRatio,0,6.28);ctx.fill();});ctx.globalAlpha=1;}
+  rockets=rockets.filter(r=>{r.y+=r.vy;ctx.fillStyle=r.c;ctx.beginPath();ctx.arc(r.x,r.y,2*devicePixelRatio,0,6.28);ctx.fill();
+    if(r.y<=r.ty){for(let i=0;i<130;i++){const a=Math.random()*6.28,v=(Math.random()*.9+.25)*H*.0035;
+      parts.push({x:r.x,y:r.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:1,c:r.c});}return false;}return true;});
+  parts=parts.filter(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=H*.00003;p.vx*=.985;p.life-=.008;
+    ctx.globalAlpha=Math.max(p.life,0);ctx.fillStyle=p.c;ctx.beginPath();ctx.arc(p.x,p.y,2.2*devicePixelRatio,0,6.28);ctx.fill();ctx.globalAlpha=1;return p.life>0;});
+})();
+</script>
+<!-- photo-styles-v1 -->
+<style>
+#styleBtn{position:fixed;left:14px;bottom:108px;z-index:7;padding:8px 14px;font-size:13px;border-radius:999px;border:1px solid #d9a441;background:rgba(255,250,238,.94);color:#7a3b1e;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer}
+#stylePanel{position:fixed;inset:0;z-index:30;background:rgba(10,8,16,.9);backdrop-filter:blur(6px);display:none;overflow-y:auto;padding:18px 14px 28px;box-sizing:border-box}
+#stylePanel.show{display:block}
+#stylePanel .box{max-width:560px;margin:0 auto;color:#fff7e8;font-family:system-ui,sans-serif}
+#stylePanel h2{font-size:19px;margin:4px 0 6px}
+#stylePanel .sub{font-size:13px;line-height:1.6;opacity:.88;margin:0 0 14px}
+#tierTable{width:100%;border-collapse:collapse;font-size:12.5px;margin:0 0 10px;color:#fff7e8}
+#tierTable th,#tierTable td{padding:7px 4px;text-align:center;border-bottom:1px solid rgba(255,255,255,.14)}
+#tierTable td:first-child{text-align:left;opacity:.8}
+#tierTable .hl{background:rgba(232,182,76,.16);font-weight:600}
+.tier{position:relative}.tier.rec{border-color:#e8b64c;transform:translateY(-3px);box-shadow:0 8px 20px rgba(232,182,76,.25)}
+.badge{position:absolute;top:-10px;right:8px;background:#e8b64c;color:#5a3405;font-style:normal;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px}
+#tierRow{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 10px}
+.tier{background:rgba(255,255,255,.08);border:2px solid transparent;border-radius:12px;padding:10px 6px;color:#fff7e8;cursor:pointer}
+.tier b{display:block;font-size:15px;margin-bottom:4px}.tier span{font-size:12px;line-height:1.5;opacity:.85}
+.tier.sel{border-color:#e8b64c;background:rgba(232,182,76,.2)}
+#styleGrid.off{opacity:.35;pointer-events:none;filter:grayscale(.6)}
+#styleGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.sty{background:rgba(255,255,255,.08);border:2px solid transparent;border-radius:12px;padding:6px;color:#fff7e8;cursor:pointer;font-size:13px}
+.sty img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:8px;display:block}
+.sty.sel{border-color:#e8b64c;background:rgba(232,182,76,.18)}
+#stylePreview{margin-top:16px;text-align:center}
+#stylePreview img{max-width:min(88vw,420px);max-height:52vh;border-radius:12px;border:3px solid #e8b64c;object-fit:contain;background:#222}
+#styleName{font-size:16px;margin:10px 0 2px} #styleDesc{font-size:13px;opacity:.85;margin:0}
+#stylePanel .note{font-size:12.5px;line-height:1.7;background:rgba(255,255,255,.08);border-radius:10px;padding:10px 12px;margin-top:16px}
+#stylePanel .row{display:flex;gap:10px;justify-content:center;margin-top:14px;flex-wrap:wrap}
+#stylePanel .row button,#stylePanel label.up{padding:9px 16px;border-radius:999px;border:1px solid #d9a441;background:rgba(255,250,238,.95);color:#7a3b1e;font-size:13px;cursor:pointer}
+#myPhotoWrap{display:none;margin-top:12px;text-align:center} #myPhotoWrap img{max-width:min(70vw,300px);max-height:34vh;border-radius:10px;border:2px dashed #e8b64c}
+@media(max-width:480px){#styleGrid{grid-template-columns:repeat(3,1fr)}}
+</style>
+<button id="styleBtn">照片风格</button>
+<div id="stylePanel"><div class="box">
+<h2>照片可以换个样子</h2>
+<p class="sub">照片风格转换按定制档走，先选档、再选风格。样图为真人示例照片（AI生成）转换预览。默认保留照片原来的日常场景，不硬套节日；祝福文字后期排版。</p><div id="tierRow">
+<button class="tier" data-tier="9.9"><b>9.9 自助</b><span>自己传图填字<br>原图照片<br>不含风格转换</span></button>
+<button class="tier sel rec" data-tier="19.9"><i class="badge">推荐</i><b>19.9 定制</b><span>我们帮你做<br>单照片+选1种风格<br>内页照片排好</span></button>
+<button class="tier" data-tier="39.9"><b>39.9 高级定制</b><span>四照片金光翻牌<br>每张可选风格混搭<br>仪式感拉满</span></button>
+</div>
+<table id="tierTable">
+<tr><th></th><th>9.9 自助</th><th class="hl">19.9 定制</th><th>39.9 高级</th></tr>
+<tr><td>照片</td><td>自己传</td><td class="hl">1张·我们排</td><td>4张翻牌</td></tr>
+<tr><td>风格转换</td><td>—</td><td class="hl">选1种</td><td>每张可选·混搭</td></tr>
+<tr><td>谁来做</td><td>自己动手</td><td class="hl">我们帮做</td><td>我们帮做</td></tr>
+<tr><td>仪式揭晓</td><td>✓</td><td class="hl">✓</td><td>✓</td></tr>
+</table>
+<p class="sub" id="tierHint"></p>
+<div id="styleGrid"><button class="sty" data-sid="clay" data-name="黏土" data-desc="上原图下黏土微缩，哑光彩泥手作感"><img loading="lazy" src="styles/clay-thumb.svg" alt="黏土样图"><span>黏土</span></button><button class="sty" data-sid="felt" data-name="羊毛毡" data-desc="蓬松羊毛戳戳乐，治愈感最强"><img loading="lazy" src="styles/felt-thumb.svg" alt="羊毛毡样图"><span>羊毛毡</span></button><button class="sty" data-sid="brick" data-name="积木" data-desc="整个场景积木拼搭，反差最出片"><img loading="lazy" src="styles/brick-thumb.svg" alt="积木样图"><span>积木</span></button><button class="sty" data-sid="plush" data-name="毛绒" data-desc="毛绒玩偶版，缝线布标签"><img loading="lazy" src="styles/plush-thumb.svg" alt="毛绒样图"><span>毛绒</span></button><button class="sty" data-sid="vinyl" data-name="搪胶" data-desc="原照×搪胶玩偶对照海报"><img loading="lazy" src="styles/vinyl-thumb.svg" alt="搪胶样图"><span>搪胶</span></button><button class="sty" data-sid="perler" data-name="拼豆" data-desc="拼豆钥匙扣对照海报"><img loading="lazy" src="styles/perler-thumb.svg" alt="拼豆样图"><span>拼豆</span></button><button class="sty" data-sid="oil" data-name="复古油画" data-desc="复古油画肖像，6种画风可选"><img loading="lazy" src="styles/oil-thumb.svg" alt="复古油画样图"><span>复古油画</span></button></div>
+<div id="stylePreview"><img id="styleImg" alt="风格样图预览"><div id="styleName"></div><p id="styleDesc"></p></div>
+<div class="row"><label class="up">上传我的照片预览<input id="myPhoto" type="file" accept="image/*" hidden></label><button id="styleClose">关闭</button></div>
+<div id="myPhotoWrap"><img id="myPhotoImg" alt="我的照片本地预览"><p class="sub" id="myPhotoNote"></p></div>
+<div class="note">怎么玩：先选喜欢的风格，下单后把照片发给我们，由我们按选定风格制作好放进贺卡——这个页面不会实时生成，上传的照片也只在你手机本地预览、不会上传到服务器。<br>档位差别：9.9自助用原图、不含风格转换；19.9定制单照片选1种风格；39.9高级定制四照片翻牌、每张可选风格混搭。</div>
+</div></div>
+<script>
+(function(){
+ const panel=document.getElementById('stylePanel'),img=document.getElementById('styleImg');
+ const nm=document.getElementById('styleName'),ds=document.getElementById('styleDesc'),hint=document.getElementById('tierHint');
+ let tier='19.9', chosen=['黏土'];
+ const hints={'9.9':'9.9自助档：自己传图填字、用原图，不含风格转换。只贵10块的19.9就有人帮你做、还能把照片换个样子——多数人选19.9。',
+  '19.9':'19.9定制档（推荐）：比自助只贵10块，我们帮你做，1张照片选1种风格转换、内页排好，你只管发链接。点下面任意一种看样图。',
+  '39.9':'39.9高级定制档：四张照片金光翻牌，每张可单独选风格混搭，仪式感拉满。'};
+ function render(){
+   document.querySelectorAll('.tier').forEach(b=>b.classList.toggle('sel',b.dataset.tier===tier));
+   hint.textContent=hints[tier];
+   document.getElementById('styleGrid').classList.toggle('off',tier==='9.9');
+   document.querySelectorAll('.sty').forEach(b=>b.classList.toggle('sel',chosen.includes(b.dataset.name)));
+   if(tier==='9.9'){nm.textContent='原图照片';ds.textContent='9.9自助档不含风格转换，照片原样放进贺卡';}
+   const note=document.getElementById('myPhotoNote');
+   if(document.getElementById('myPhotoWrap').style.display==='block') note.textContent=noteText();
+ }
+ function noteText(){
+   if(tier==='9.9')return '你的照片将原样放进贺卡（9.9自助档不含风格转换，本地预览未上传）';
+   return '你的照片将按「'+chosen.join('、')+'」风格制作（'+tier+'档，下单后制作，本地预览未上传）';
+ }
+ function pick(btn){
+   if(tier==='9.9')return;
+   if(tier==='19.9')chosen=[btn.dataset.name];
+   else{ const n=btn.dataset.name;
+     if(chosen.includes(n)){ if(chosen.length>1)chosen=chosen.filter(x=>x!==n); }
+     else{ if(chosen.length>=4)chosen.shift(); chosen.push(n); } }
+   img.src='styles/'+btn.dataset.sid+'.svg';
+   nm.textContent=btn.dataset.name+' · 真人示例预览（AI生成）'+(tier==='39.9'?'（已选：'+chosen.join('、')+'）':'');
+   ds.textContent=btn.dataset.desc; render();
+   if(tier==='39.9')nm.textContent=btn.dataset.name+' · 真人示例预览（已选：'+chosen.join('、')+'）';
+ }
+ document.querySelectorAll('.sty').forEach(b=>b.onclick=()=>pick(b));
+ document.querySelectorAll('.tier').forEach(b=>b.onclick=()=>{tier=b.dataset.tier;
+   if(tier==='19.9'&&chosen.length>1)chosen=[chosen[chosen.length-1]];
+   render(); if(tier!=='9.9'){const sel=[...document.querySelectorAll('.sty')].find(x=>x.dataset.name===chosen[chosen.length-1]); if(sel)pick(sel);} });
+ document.getElementById('styleBtn').onclick=()=>{panel.classList.add('show');render();
+   const sel=document.querySelector('.sty.sel')||document.querySelector('.sty'); if(sel&&tier!=='9.9')pick(sel);};
+ document.getElementById('styleClose').onclick=()=>panel.classList.remove('show');
+ document.getElementById('myPhoto').addEventListener('change',e=>{
+   const f=e.target.files&&e.target.files[0]; if(!f)return;
+   document.getElementById('myPhotoImg').src=URL.createObjectURL(f);
+   document.getElementById('myPhotoWrap').style.display='block';
+   document.getElementById('myPhotoNote').textContent=noteText();
+ });
+ render();
+})();
+</script>
+<!-- /photo-styles-v1 -->
+</body></html>
