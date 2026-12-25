@@ -67,6 +67,76 @@ button{border:1px solid rgba(243,217,139,.7);background:rgba(122,20,32,.85);colo
 #ritual.show{display:flex}
 #ritual .big{font-size:26px;letter-spacing:.4em;color:#ffe9b0}
 #ritual .small{font-size:13px;opacity:.85;letter-spacing:.2em}
+</style><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont@1.7.0/lxgwwenkai-regular.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-serif-sc@5.2.5/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-serif-sc@5.2.5/900.css">
+<style>
+
+/* foundation-waistband-v1 : type hierarchy, one left axis, set palette, gold reserved */
+:root{--serif:"Noto Serif SC","Songti SC","STSong",serif;--kai:"LXGW WenKai","Noto Serif SC","Songti SC",serif}
+.to{font-family:var(--serif);font-weight:900;text-align:left}
+.msg{font-family:var(--kai);text-align:left;text-indent:2em}
+.sign{font-family:var(--kai);text-align:right}
+#waistband{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;touch-action:none}
+#waistband .wb-band{position:relative;width:min(96vw,640px);min-height:104px;transform:rotate(-1.2deg);
+ display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:16px 64px 14px;
+ cursor:grab;user-select:none;-webkit-user-select:none;touch-action:none;will-change:transform;
+ box-shadow:0 14px 34px rgba(20,10,5,.38),inset 0 1px 0 rgba(255,255,255,.7),inset 0 -1px 0 rgba(0,0,0,.12)}
+#waistband .wb-band:active{cursor:grabbing}
+#waistband .wb-kicker{font-family:var(--serif);font-size:11px;letter-spacing:.55em;text-indent:.55em;opacity:.72}
+#waistband .wb-name{font-family:var(--serif);font-weight:900;font-size:clamp(26px,6.4vw,38px);letter-spacing:.14em;text-indent:.14em;line-height:1.25}
+#waistband .wb-hint{font-family:var(--kai);font-size:12.5px;letter-spacing:.3em;text-indent:.3em;opacity:.78;margin-top:3px}
+#waistband .wb-hint .wb-arrow{display:inline-block;animation:wbNudge 1.6s ease-in-out infinite}
+@keyframes wbNudge{0%,100%{transform:translateX(0)}50%{transform:translateX(6px)}}
+#waistband .wb-seal{display:none;position:absolute;right:26px;top:50%;width:52px;height:52px;margin-top:-26px;border-radius:50%;
+ align-items:center;justify-content:center;font-family:var(--serif);font-weight:900;font-size:19px;color:#fff3e2;
+ background:radial-gradient(circle at 35% 30%,#b03a3a,#7c1d22 68%,#5e141a);
+ box-shadow:inset 0 2px 5px rgba(255,255,255,.35),inset 0 -4px 8px rgba(0,0,0,.35),0 4px 10px rgba(60,10,10,.4)}
+#waistband.tier39 .wb-seal{display:flex}
+#waistband.gone{pointer-events:none}
+@media(max-width:480px){#waistband .wb-band{min-height:92px;padding:14px 54px 12px}#waistband .wb-seal{right:14px;width:44px;height:44px;margin-top:-22px;font-size:16px}}
+
+:root{--ink:oklch(.31 .045 52);--ink2:oklch(.44 .04 52);--paper:oklch(.972 .014 86);--paper2:oklch(.935 .03 82);
+ --accent2:oklch(.42 .145 27);--gold2:oklch(.74 .115 82)}
+body{font-family:var(--kai)}
+h1{font-family:var(--serif);font-weight:900;font-size:clamp(21px,5vw,30px);letter-spacing:.42em;text-indent:.42em;margin-bottom:6px}
+#sub{font-size:11.5px;letter-spacing:.32em;text-indent:.32em;opacity:.78}
+#right,#cover .back{background:linear-gradient(165deg,var(--paper),var(--paper2));color:var(--ink)}
+#right{padding:clamp(16px,4.5vw,30px) clamp(15px,4vw,28px) clamp(14px,4vw,26px) clamp(16px,4.5vw,30px)}
+#right .to{font-size:clamp(16px,4.2vw,21px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--accent2);border-left:3px solid var(--accent2);padding-left:.55em;margin-bottom:.75em;letter-spacing:.1em}
+#right .msg{font-size:clamp(12.5px,3.4vw,17px);line-height:1.82;letter-spacing:.045em;color:var(--ink)}
+#right .theme-line{font-family:var(--serif);font-weight:900;font-size:clamp(11.5px,3vw,15px);letter-spacing:.22em;white-space:nowrap;color:var(--accent2);margin-top:.85em;text-indent:0}
+#right .sign{font-size:clamp(12.5px,3.3vw,16px);line-height:1.75;color:var(--ink2);margin-top:.7em}
+#right:before{color:var(--accent2);opacity:.09}
+.frame{border:2px solid oklch(.82 .05 82);outline:1px solid oklch(.88 .035 82)}
+.cap{font-family:var(--kai);color:var(--ink2);font-size:11.5px;letter-spacing:.3em}
+button{border:1px solid rgba(255,248,235,.55);background:oklch(.36 .1 27/.92);color:#fff6e8;font-family:var(--kai)}
+.thumb.on img{border-color:#fff6e8}
+#photoBtn{font-family:var(--kai)}
+#ritual .big{font-family:var(--serif);font-weight:900;font-size:clamp(28px,7vw,40px);color:#fff6e8}
+#ritual .small{font-family:var(--kai);letter-spacing:.3em}
+#lbLabel{font-family:var(--kai);color:#fff6e8}
+#styleBtn{border-color:oklch(.8 .04 82);color:var(--accent2);font-family:var(--kai)}
+#stylePanel .box{font-family:var(--kai)}
+#stylePanel h2{font-family:var(--serif);font-weight:900;font-size:22px;letter-spacing:.08em}
+.tier.rec{border-color:oklch(.62 .13 27);box-shadow:0 8px 20px rgba(0,0,0,.35)}
+.badge{background:oklch(.48 .15 27);color:#fff6e8}
+.tier.sel{border-color:oklch(.66 .14 27);background:rgba(176,58,58,.22)}
+#tierTable .hl{background:rgba(176,58,58,.2)}
+.sty.sel{border-color:oklch(.66 .14 27);background:rgba(176,58,58,.18)}
+#stylePreview img{border:2px solid rgba(255,248,235,.6)}
+#myPhotoWrap img{border-color:rgba(255,248,235,.6)}
+#stylePanel .row button,#stylePanel label.up{border-color:oklch(.8 .04 82);color:var(--accent2)}
+#waistband{background:rgba(24,14,8,.16)}
+#waistband .wb-band{color:var(--ink);
+ background:linear-gradient(180deg,#fbf6ea,#f3ead6 55%,#eadfc6);
+ border-top:1px solid #d8c9a4;border-bottom:1px solid #c9b586}
+#waistband .wb-band:before,#waistband .wb-band:after{content:"";position:absolute;left:0;right:0;height:2px;
+ background:linear-gradient(90deg,transparent,var(--accent2) 16%,var(--accent2) 84%,transparent);opacity:.55}
+#waistband .wb-band:before{top:8px}#waistband .wb-band:after{bottom:8px}
+#waistband .wb-name{color:var(--accent2)}
+
 </style></head>
 <body class="open">
 <div id="pageBg"><div class="layer on" id="bgA"></div><div class="layer" id="bgB"></div></div>
@@ -246,6 +316,7 @@ let t=0;
 <tr><td>风格转换</td><td>—</td><td class="hl">选1种</td><td>每张可选·混搭</td></tr>
 <tr><td>谁来做</td><td>自己动手</td><td class="hl">我们帮做</td><td>我们帮做</td></tr>
 <tr><td>仪式揭晓</td><td>✓</td><td class="hl">✓</td><td>✓</td></tr>
+<tr><td>腰封</td><td>—</td><td class="hl">写名字的腰封</td><td>腰封+火漆印</td></tr>
 </table>
 <p class="sub" id="tierHint"></p>
 <div id="styleGrid"><button class="sty" data-sid="clay" data-name="黏土" data-desc="上原图下黏土微缩，哑光彩泥手作感"><img loading="lazy" src="styles/clay-thumb.svg" alt="黏土样图"><span>黏土</span></button><button class="sty" data-sid="felt" data-name="羊毛毡" data-desc="蓬松羊毛戳戳乐，治愈感最强"><img loading="lazy" src="styles/felt-thumb.svg" alt="羊毛毡样图"><span>羊毛毡</span></button><button class="sty" data-sid="brick" data-name="积木" data-desc="整个场景积木拼搭，反差最出片"><img loading="lazy" src="styles/brick-thumb.svg" alt="积木样图"><span>积木</span></button><button class="sty" data-sid="plush" data-name="毛绒" data-desc="毛绒玩偶版，缝线布标签"><img loading="lazy" src="styles/plush-thumb.svg" alt="毛绒样图"><span>毛绒</span></button><button class="sty" data-sid="vinyl" data-name="搪胶" data-desc="原照×搪胶玩偶对照海报"><img loading="lazy" src="styles/vinyl-thumb.svg" alt="搪胶样图"><span>搪胶</span></button><button class="sty" data-sid="perler" data-name="拼豆" data-desc="拼豆钥匙扣对照海报"><img loading="lazy" src="styles/perler-thumb.svg" alt="拼豆样图"><span>拼豆</span></button><button class="sty" data-sid="oil" data-name="复古油画" data-desc="复古油画肖像，6种画风可选"><img loading="lazy" src="styles/oil-thumb.svg" alt="复古油画样图"><span>复古油画</span></button></div>
@@ -260,8 +331,8 @@ let t=0;
  const nm=document.getElementById('styleName'),ds=document.getElementById('styleDesc'),hint=document.getElementById('tierHint');
  let tier='19.9', chosen=['黏土'];
  const hints={'9.9':'9.9自助档：自己传图填字、用原图，不含风格转换。只贵10块的19.9就有人帮你做、还能把照片换个样子——多数人选19.9。',
-  '19.9':'19.9定制档（推荐）：比自助只贵10块，我们帮你做，1张照片选1种风格转换、内页排好，你只管发链接。点下面任意一种看样图。',
-  '39.9':'39.9高级定制档：四张照片金光翻牌，每张可单独选风格混搭，仪式感拉满。'};
+  '19.9':'19.9定制档（推荐）：比自助只贵10块，我们帮你做，1张照片选1种风格转换、内页排好，你只管发链接。打开时先抽一条写着收卡人名字的腰封。点下面任意一种看样图。',
+  '39.9':'39.9高级定制档：四张照片金光翻牌，每张可单独选风格混搭，腰封上再加一枚火漆印，仪式感拉满。'};
  function render(){
    document.querySelectorAll('.tier').forEach(b=>b.classList.toggle('sel',b.dataset.tier===tier));
    hint.textContent=hints[tier];
@@ -303,4 +374,61 @@ let t=0;
 })();
 </script>
 <!-- /photo-styles-v1 -->
+
+<!-- foundation-waistband-v1 -->
+<div id="waistband" hidden><div class="wb-band" role="button" tabindex="0" aria-label="抽掉腰封打开贺卡">
+<div class="wb-kicker">一 封 贺 卡</div><div class="wb-name"></div>
+<div class="wb-hint">向右滑，抽掉腰封 <span class="wb-arrow">→</span></div>
+<div class="wb-seal">印</div></div></div>
+<script>
+(function(){
+ var SITE='spring-greeting-card';
+ var key='waistband-removed-'+SITE;
+ var tier=new URLSearchParams(location.search).get('tier')||'19.9';
+ var wrap=document.getElementById('waistband'),band=wrap.querySelector('.wb-band');
+ document.querySelectorAll('.tier').forEach(function(b){
+   b.addEventListener('click',function(){try{sessionStorage.setItem('waistband-tier-'+SITE,b.dataset.tier)}catch(e){}});
+ });
+ if(tier==='9.9')return;
+ try{if(sessionStorage.getItem(key))return;}catch(e){}
+ var to=document.querySelector('.to');
+ var name=to?to.textContent.replace(/[：:]\s*$/,'').trim():'';
+ wrap.querySelector('.wb-name').textContent=name;
+ if(tier==='39.9')wrap.classList.add('tier39');
+ wrap.hidden=false;
+ var startX=null,startT=0,dx=0,done=false;
+ function remove(){
+   if(done)return;done=true;
+   try{sessionStorage.setItem(key,'1')}catch(e){}
+   band.style.transition='transform .62s cubic-bezier(.5,0,.75,.4),opacity .62s';
+   band.style.transform='translateX(112vw) rotate(3.5deg)';
+   wrap.style.transition='opacity .62s';wrap.style.opacity='0';wrap.classList.add('gone');
+   setTimeout(function(){wrap.remove()},700);
+ }
+ band.addEventListener('pointerdown',function(e){
+   e.stopPropagation();startX=e.clientX;startT=Date.now();dx=0;
+   band.style.transition='none';
+   try{band.setPointerCapture(e.pointerId)}catch(err){}
+ });
+ band.addEventListener('pointermove',function(e){
+   if(startX===null||done)return;
+   dx=e.clientX-startX;
+   var shown=dx>0?dx:dx*.25;
+   band.style.transform='translateX('+shown+'px) rotate('+(-1.2+shown*.004)+'deg)';
+ });
+ function end(){
+   if(startX===null||done)return;
+   var quick=Date.now()-startT<350&&Math.abs(dx)<8;
+   startX=null;
+   if(dx>90||quick){remove();return;}
+   band.style.transition='transform .55s cubic-bezier(.22,1.4,.36,1)';
+   band.style.transform='rotate(-1.2deg)';
+ }
+ band.addEventListener('pointerup',end);
+ band.addEventListener('pointercancel',end);
+ band.addEventListener('keydown',function(e){
+   if(e.key==='Enter'||e.key===' '){e.preventDefault();remove();}
+ });
+})();
+</script>
 </body></html>
