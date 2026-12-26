@@ -238,17 +238,31 @@ addEventListener('pointerup',()=>{drag=null;card.style.transition='';card.style.
 /* lightbox flip */
 let lb=0,flipped=false;
 const lbEl=document.getElementById('lightbox'),flipInner=document.getElementById('flipInner');
-function lbShow(i,flip){
+/* 灯箱翻牌：新图设到即将翻过来的那面再翻；预加载+连点排队不乱序 */
+PHOTOS.forEach((_,i)=>{const im=new Image();im.src=`photos/photo-${i}.svg`;});
+let lbBusy=false,lbPending=0;
+function lbShow(i){
   lb=(i+PHOTOS.length)%PHOTOS.length;
-  const front=document.getElementById(flipped?'lbB':'lbA');
-  front.src=`photos/photo-${lb}.svg`;
+  flipped=false;flipInner.classList.remove('go');
+  document.getElementById('lbA').src=`photos/photo-${lb}.svg`;
+  document.getElementById('lbB').src=`photos/photo-${(lb+1)%PHOTOS.length}.svg`;
   document.getElementById('lbLabel').textContent=PHOTOS[lb]+`（${lb+1}/4）`;
-  if(flip){flipped=!flipped;flipInner.classList.toggle('go',flipped);}
 }
-document.getElementById('photoBtn').onclick=()=>{lbEl.classList.add('show');lbShow(0,false);};
+function lbStep(dir){
+  if(lbBusy){lbPending+=dir;return;}
+  lbBusy=true;
+  lb=(lb+dir+PHOTOS.length)%PHOTOS.length;
+  const next=document.getElementById(flipped?'lbA':'lbB');
+  next.src=`photos/photo-${lb}.svg`;
+  document.getElementById('lbLabel').textContent=PHOTOS[lb]+`（${lb+1}/4）`;
+  flipped=!flipped;flipInner.classList.toggle('go',flipped);
+  setTimeout(()=>{lbBusy=false;
+    if(lbPending){const d=lbPending>0?1:-1;lbPending-=d;lbStep(d);}},720);
+}
+document.getElementById('photoBtn').onclick=()=>{lbEl.classList.add('show');lbShow(0);};
 document.getElementById('lbClose').onclick=()=>lbEl.classList.remove('show');
-document.getElementById('lbNext').onclick=()=>lbShow(lb+1,true);
-document.getElementById('lbPrev').onclick=()=>lbShow(lb-1,true);
+document.getElementById('lbNext').onclick=()=>lbStep(1);
+document.getElementById('lbPrev').onclick=()=>lbStep(-1);
 /* fireworks + stars */
 const cv=document.getElementById('sky'),ctx=cv.getContext('2d');
 let W,H,parts=[],rockets=[],stars=[];
@@ -430,5 +444,73 @@ let t=0;
    if(e.key==='Enter'||e.key===' '){e.preventDefault();remove();}
  });
 })();
+</script>
+
+<style>
+/* paper-feel-v1: 纸纹/厚度/书脊/哑光光感 + 灯箱兜底 + 按钮不重叠 */
+@property --sx{syntax:'<percentage>';inherits:true;initial-value:50%}
+@property --sy{syntax:'<percentage>';inherits:true;initial-value:42%}
+:root{--sx:50%;--sy:42%;transition:--sx .18s ease-out,--sy .18s ease-out}
+#right,#cover .back{position:absolute}
+#right{border-radius:2px 7px 7px 2px;
+ background:radial-gradient(115% 90% at var(--sx) var(--sy),rgba(255,252,240,.5),rgba(255,252,240,0) 55%),
+  linear-gradient(90deg,rgba(96,64,24,.30),rgba(96,64,24,.10) 5%,rgba(96,64,24,0) 14%),
+  linear-gradient(165deg,var(--paper),var(--paper2));
+ box-shadow:1px 0 0 #efe3c8,2px 0 0 #e3d3ae,3px 0 0 #f2e8d0,4px 0 0 #ddc99e,5px 1px 0 #e9dcbc,
+  0 1px 0 #efe3c8,0 2px 0 #e0d0aa,0 3px 0 #f0e5cc,
+  inset 0 1px 0 rgba(255,255,255,.85),inset 0 -1px 0 rgba(120,90,40,.20),inset -1px 0 0 rgba(255,255,255,.5),
+  16px 22px 42px rgba(0,0,0,.45),5px 7px 16px rgba(0,0,0,.32)}
+#cover .back{border-radius:7px 2px 2px 7px;
+ background:radial-gradient(115% 90% at var(--sx) var(--sy),rgba(255,252,240,.5),rgba(255,252,240,0) 55%),
+  linear-gradient(270deg,rgba(96,64,24,.30),rgba(96,64,24,.10) 5%,rgba(96,64,24,0) 14%),
+  linear-gradient(195deg,var(--paper),var(--paper2));
+ box-shadow:-1px 0 0 #efe3c8,-2px 0 0 #e3d3ae,-3px 0 0 #f2e8d0,-4px 0 0 #ddc99e,-5px 1px 0 #e9dcbc,
+  0 1px 0 #efe3c8,0 2px 0 #e0d0aa,0 3px 0 #f0e5cc,
+  inset 0 1px 0 rgba(255,255,255,.85),inset 0 -1px 0 rgba(120,90,40,.20),inset 1px 0 0 rgba(255,255,255,.5),
+  -16px 22px 42px rgba(0,0,0,.45),-5px 7px 16px rgba(0,0,0,.32)}
+#cover>img{border-radius:2px 7px 7px 2px;
+ box-shadow:1px 0 0 #efe3c8,2px 0 0 #e3d3ae,3px 0 0 #f2e8d0,4px 0 0 #ddc99e,5px 1px 0 #e9dcbc,
+  0 1px 0 #efe3c8,0 2px 0 #e0d0aa,0 3px 0 #f0e5cc,16px 22px 42px rgba(0,0,0,.5),5px 7px 16px rgba(0,0,0,.35)}
+#right:after,#cover .back:after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;border-radius:inherit;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.14'/%3E%3C/svg%3E"),repeating-linear-gradient(0deg,rgba(120,90,50,.012) 0 1px,transparent 1px 4px);
+ mix-blend-mode:multiply}
+
+/* 内页水印退后，不压落款 */
+#right:before{opacity:.05;font-size:84px;right:2px;bottom:-18px;z-index:0}
+#right>*{position:relative;z-index:1}
+/* 照片纸质卡纸框 */
+.frame{background:#fffdf6;padding:6px;box-shadow:0 3px 10px rgba(90,64,24,.28),inset 0 0 0 1px rgba(160,130,80,.25)}
+/* 灯箱面底色兜底，图没到也不黑框 */
+.face{background:linear-gradient(160deg,#fffdf4,#f1e4c6)}
+.face img{background:#f7ecd2}
+/* 看照片/照片风格并入底部按钮行，不再浮着遮封面条 */
+#btns{flex-wrap:wrap;gap:8px}
+#btns button{padding:8px 13px;font-size:13px}
+#photoBtn,#styleBtn{position:static}
+
+</style>
+
+<script>
+/* paper-feel-v1: 拖动时纸面哑光光泽跟随角度 */
+(function(){
+ var down=null;
+ addEventListener('pointerdown',function(e){down={x:e.clientX,y:e.clientY}});
+ addEventListener('pointermove',function(e){
+   if(!down)return;
+   var sx=50+(e.clientX-down.x)/innerWidth*170;
+   var sy=42+(e.clientY-down.y)/innerHeight*120;
+   var r=document.documentElement.style;
+   r.setProperty('--sx',Math.max(0,Math.min(100,sx))+'%');
+   r.setProperty('--sy',Math.max(0,Math.min(100,sy))+'%');
+ });
+ function reset(){down=null;var r=document.documentElement.style;r.setProperty('--sx','50%');r.setProperty('--sy','42%');}
+ addEventListener('pointerup',reset);addEventListener('pointercancel',reset);
+})();
+</script>
+
+<script>
+/* paper-feel-v1: 按钮并入底部行 */
+(function(){var row=document.getElementById('btns');
+ row.prepend(document.getElementById('photoBtn'),document.getElementById('styleBtn'));})();
 </script>
 </body></html>
