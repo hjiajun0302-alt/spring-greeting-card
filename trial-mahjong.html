@@ -647,7 +647,6 @@ function animateFlip(to,done){
 }
 function openInner(){clearTimeout(idleTimer);hideGuide();
   animateFlip(-180,()=>{state='inner';
-    if(MODE==='recipient'){try{localStorage.setItem(cardKey(),'1');}catch(e){}}
     document.getElementById('inner').classList.add('show');
     hint.textContent='点任意处合上';resetIdle();});}
 function closeInner(){hideGuide();document.getElementById('inner').classList.remove('show');
@@ -835,12 +834,8 @@ else{
   ]).then(()=>{
     fontReady=document.fonts.check('900 118px "Noto Serif SC"','爸');
     buildGlow();resize();reset();posterGone();
-    // 二次打开：按卡记忆，落「卡已在桌上」封面+再摸一次；买家不读
-    let opened=false;
-    if(MODE==='recipient'&&Q.get('fresh')!=='1'){try{opened=localStorage.getItem(cardKey())==='1';}catch(e){}}
-    if(opened){for(const t of tiles){t.flipped=true;t.group.visible=false;}
-      document.getElementById('peek').classList.remove('show');cardReady();
-      hint.textContent='卡已在桌上 · 点贺卡翻开看祝福';}
+    // 每次打开都从麻将牌开始完整仪式，不再二次跳过；顺手清掉旧版记忆
+    try{localStorage.removeItem(cardKey());}catch(e){}
   });
 }
 
