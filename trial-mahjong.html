@@ -454,9 +454,9 @@ function layoutTiles(){
   else if(tiles.length===4){
     if(aspect<0.85){ // 手机 2x2
       const p=[[-0.52,0.74],[0.52,0.74],[-0.52,-0.74],[0.52,-0.74]];
-      tiles.forEach((t,i)=>{t.pos.set(p[i][0],p[i][1],0);t.scale=0.6;t.tilt=(i%2?1:-1)*0.035;});
+      tiles.forEach((t,i)=>{t.pos.set(p[i][0],p[i][1],0);t.scale=0.58;t.tilt=(i%2?1:-1)*0.035;});
     }else{ // 宽屏一字排开
-      tiles.forEach((t,i)=>{t.pos.set(-1.95+i*1.3,(i===1||i===2)?0.14:-0.1,0);t.scale=0.72;t.tilt=(i-1.5)*0.045;});
+      tiles.forEach((t,i)=>{t.pos.set(-1.77+i*1.18,0,0);t.scale=0.62;t.tilt=(i-1.5)*0.045;}); // 四牌一线齐平居中，翻完正对不溢出
     }
   }
 }
@@ -493,7 +493,7 @@ function reset(){
 }
 function flipTile(t){
   if(t.flipped||t.anim)return;
-  t.anim={from:t.baseY,to:t.baseY+Math.PI,t0:performance.now(),dur:REDUCED?300:880};sfx('clack');buzz(15);startLoop();
+  t.anim={from:t.baseY,to:Math.PI*2,t0:performance.now(),dur:REDUCED?300:880}; // 终态2PI正对相机，不留偏角sfx('clack');buzz(15);startLoop();
   clearTimeout(idleTimer);hideGuide();
   document.getElementById('peek').classList.remove('show');
 }
@@ -654,9 +654,11 @@ function closeInner(){hideGuide();document.getElementById('inner').classList.rem
   animateFlip(0,()=>{state='card';hint.textContent='点封面翻开 · 可向左拖';resetIdle();});}
 const replayBtn=document.getElementById('replay');if(replayBtn)replayBtn.addEventListener('click',reset);
 document.getElementById('replaySmall').addEventListener('click',e=>{e.stopPropagation();reset();});
-document.querySelectorAll('[data-tier]').forEach(b=>b.addEventListener('click',()=>{
+document.querySelectorAll('[data-tier]').forEach(b=>b.addEventListener('click',async()=>{
   document.querySelectorAll('[data-tier]').forEach(x=>x.classList.remove('on'));b.classList.add('on');
-  tier=b.dataset.tier;writeTierURL();reset();
+  tier=b.dataset.tier;writeTierURL();
+  await ensureTierImages(); // 切39.9补加载黏土/拼豆/油画并重建贴图，不再空白
+  reset();
 }));
 
 // 文字阶梯 30/48/60/90,字号随档位(有照片档收一点,无照片档放大填满)
@@ -753,7 +755,9 @@ function frame(now){
     const bob=(!REDUCED&&(state==='back'||state==='flip'))?Math.sin(now*0.0011+t.phase)*0.035:0;
     let shake=0;
     if(t.shakeT){const a=(now-t.shakeT)/450;if(a>=1)t.shakeT=0;else shake=Math.sin(a*Math.PI*4)*(1-a)*0.06;}
-    t.group.rotation.set(0.08+t.offX-(t.press?0.05:0),t.baseY+t.offY+shake,t.tilt);
+    if(t.flipped){t.offY*=Math.max(0,1-dt*8);t.offX*=Math.max(0,1-dt*8);}
+    const frontness=(1+Math.cos(t.baseY))/2; // 背面0→正面1，翻完俯角/倾斜归零正对用户
+    t.group.rotation.set((0.08+t.offX-(t.press?0.05:0))*(1-frontness),t.baseY+t.offY+shake,t.tilt*(1-frontness));
     t.group.position.set(t.pos.x,t.pos.y+bob-(t.press?0.03:0),t.pos.z);
     if(state!=='dissolve')t.group.scale.setScalar(t.scale*(t.press?0.97:1));
   }
@@ -799,6 +803,16 @@ if(webglOK){
     document.getElementById('poster').classList.add('gone');startLoop();});
 }
 
+const loadedImgs={};let texturesBuilt=false;
+async function ensureTierImages(){
+  const need=tier==='39.9'?STYLES.map(([k])=>k):tier==='19.9'?['vinyl']:[];
+  const missing=need.filter(k=>!(k in loadedImgs));
+  if(missing.length){
+    const pairs=await Promise.all(missing.map(k=>loadImg(window.__IMGS[k]).then(img=>[k,img])));
+    for(const [k,img] of pairs)loadedImgs[k]=img;
+  }
+  if(missing.length||!texturesBuilt){buildTextures(loadedImgs);texturesBuilt=true;}
+}
 function loadImg(src){return new Promise(res=>{
   const img=new Image();img.onload=()=>res(img);img.onerror=()=>res(null);img.src=src;
   setTimeout(()=>res(img.complete&&img.naturalWidth?img:null),3000);});}
@@ -814,15 +828,13 @@ function fallbackCard(){ // WebGL失败/减动效兜底：海报点开淡化揭�
 if(!webglOK){fallbackCard();}
 else{
   // 分层：海报壳先画；只下本档照片（9.9不下、19.9只搪胶、39.9四张）
-  const need=tier==='39.9'?STYLES.map(([k])=>k):tier==='19.9'?['vinyl']:[];
   Promise.all([
     Promise.race([document.fonts.load('900 118px "Noto Serif SC"','爸爸妈妈好意头春搪胶黏土拼豆油画'),
       new Promise(r=>setTimeout(r,2500))]),
-    ...need.map(k=>loadImg(window.__IMGS[k]).then(img=>[k,img])),
-  ]).then(([,...pairs])=>{
+    ensureTierImages(),
+  ]).then(()=>{
     fontReady=document.fonts.check('900 118px "Noto Serif SC"','爸');
-    const imgs={};for(const [k,img] of pairs)imgs[k]=img;
-    buildTextures(imgs);buildGlow();resize();reset();posterGone();
+    buildGlow();resize();reset();posterGone();
     // 二次打开：按卡记忆，落「卡已在桌上」封面+再摸一次；买家不读
     let opened=false;
     if(MODE==='recipient'&&Q.get('fresh')!=='1'){try{opened=localStorage.getItem(cardKey())==='1';}catch(e){}}
@@ -852,7 +864,7 @@ window.__probe=()=>({state,tier,mode:MODE,elder:ELDER,webglOK,dprCap,loopOn,font
     return !(s.right<=f.left||f.right<=s.left||s.bottom<=f.top||f.bottom<=s.top);})(),
   search:location.search,
   priceInBar:/9\.9|19\.9|39\.9/.test(document.getElementById('buyerBar').innerHTML),
-  tileCenter:tiles.length?(()=>{const p=tileScreenPos(tiles[0]);return [Math.round(p.x),Math.round(p.y)];})():null,
+  tileRot:tiles.map(t=>[+t.group.rotation.x.toFixed(3),+t.group.rotation.y.toFixed(3),+t.group.rotation.z.toFixed(3)]),loadedStyles:Object.keys(loadedImgs),tileCenter:tiles.length?(()=>{const p=tileScreenPos(tiles[0]);return [Math.round(p.x),Math.round(p.y)];})():null,
   peekRect:(()=>{const r=document.getElementById('peek').getBoundingClientRect();
     return [Math.round(r.left),Math.round(r.top),Math.round(r.right),Math.round(r.bottom)];})(),
   groupCenterX:(()=>{if(!tiles.length)return null;
