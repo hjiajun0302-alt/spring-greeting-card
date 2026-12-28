@@ -3,7 +3,15 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>破框麻将 v2 · 金光散开长出贺卡</title>
+<title>有人给你送了一张春节贺卡</title>
+<meta name="description" content="摸一张牌，看看里面藏了什么新春祝福。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="有人给你送了一张春节贺卡">
+<meta property="og:description" content="摸一张牌，看看里面藏了什么新春祝福。">
+<meta property="og:url" content="https://hjiajun0302-alt.github.io/spring-greeting-card/trial-mahjong.html">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="有人给你送了一张春节贺卡">
+<meta name="twitter:description" content="摸一张牌，看看里面藏了什么新春祝福。">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-serif-sc@5.2.5/900.css">
 <style>
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -78,28 +86,88 @@ body{overflow:hidden;color:#f6eeda;font-family:"Noto Serif SC","Songti SC","STSo
  #peek{left:calc(50% + 150px);width:104px}#peek img{height:116px}
  #inner{width:392px}
 }
+
+/* v3: 首屏海报壳（3D就绪前先画，弱网不白屏；也作WebGL失败/减动效兜底） */
+#poster{position:fixed;inset:0;z-index:5;display:grid;place-items:center;transition:opacity .7s ease;pointer-events:none}
+#poster.gone{opacity:0}
+#poster .ptile{width:min(46vw,190px);aspect-ratio:512/704;border-radius:18px;background:radial-gradient(120% 90% at 50% 42%,#40765b,#1d3f2f);border:2px solid rgba(255,236,180,.85);display:grid;place-items:center;box-shadow:0 30px 60px rgba(0,0,0,.6);transform:rotate(-3deg)}
+#poster .ptile i{font-style:normal;font-weight:900;font-size:76px;color:rgba(246,238,218,.92);border:2px solid rgba(246,238,218,.45);border-radius:50%;width:118px;height:118px;display:grid;place-items:center}
+#poster .ptext{position:absolute;bottom:18%;left:0;right:0;text-align:center;font-size:14px;letter-spacing:.3em;color:rgba(246,238,218,.9);text-shadow:0 1px 10px rgba(0,0,0,.85)}
+body.recipient .bar,body.recipient #tierChip{display:none!important}
+body.recipient #hint{bottom:calc(env(safe-area-inset-bottom,0px) + 34px);font-size:15px}
+#replaySmall,#soundBtn{position:fixed;z-index:9;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);font-family:inherit;color:#f6eeda;background:rgba(8,20,16,.6);border:1px solid rgba(217,180,95,.7);border-radius:999px;padding:9px 16px;font-size:13px;letter-spacing:.14em;cursor:pointer;display:none}
+#replaySmall{left:16px}#soundBtn{right:16px;min-width:48px;min-height:44px}
+body.recipient #soundBtn{display:block}
+#help{width:44px;height:44px}
+#guide p{font-size:15px}
+/* 19.9 照片卡右侧台面站立（构图真变，有接触影不压牌角） */
+#peek{left:auto;right:7vw;top:auto;bottom:24%;width:118px;transform:rotate(3deg);padding:6px 6px 5px}
+#peek img{height:132px}
+#peek::after{content:"";position:absolute;left:6%;right:6%;bottom:-16px;height:16px;background:radial-gradient(50% 100% at 50% 50%,rgba(0,0,0,.55),transparent 70%)}
+#inner .to{overflow-wrap:anywhere;line-height:1.35}
+#capWarn{display:none;margin-top:8px;color:#9e2b25;font-size:13px;letter-spacing:.06em}
+body.elder #hint{font-size:16px}
+body.elder #help{width:52px;height:52px;font-size:20px}
+body.elder #guide p{font-size:16px;line-height:1.85}
+body.elder #photoArea .single img{height:88px}
+body.elder #photoArea .grid img{height:80px}
+body.elder .bar button{min-height:52px}
+@media (prefers-reduced-motion:reduce){#backdrop,#poster,#inner{transition-duration:.15s}}
+@media (max-height:500px){
+ .eyebrow{display:none}.headline{font-size:19px;top:calc(env(safe-area-inset-top,0px) + 10px)}
+ .headline small{display:none}#tierChip{top:calc(env(safe-area-inset-top,0px) + 44px)}
+ #hint{bottom:calc(env(safe-area-inset-bottom,0px) + 14px);font-size:13px}
+ body.recipient #hint{bottom:calc(env(safe-area-inset-bottom,0px) + 14px)}
+ #cardWrap{width:min(62vw,300px,calc((100dvh - 64px)*5/7));top:50%}
+ #peek{width:86px;bottom:16%}#peek img{height:92px}
+ .bar{flex-direction:row;justify-content:center}.bar .row{max-width:380px}.bar .row.small{max-width:230px}
+ #inner{width:min(94vw,660px);height:min(94dvh,430px);top:50%;padding:16px 20px 14px;
+  display:grid;grid-template-columns:1fr 1.25fr;grid-template-areas:"to to" "theme theme" "photo body" "photo extra" "photo fu" "divider divider" "foot foot";column-gap:20px;overflow-y:auto}
+ #inner .to{grid-area:to}#inner .theme{grid-area:theme}#photoArea{grid-area:photo;margin-top:10px}
+ #inner .body{grid-area:body;margin-top:10px}#extraLine{grid-area:extra}#fuBand{grid-area:fu}
+ #inner .divider{grid-area:divider}#inner .foot{grid-area:foot}
+ #photoArea .single img{height:120px}#photoArea .grid img{height:76px}
+ #guide{bottom:calc(env(safe-area-inset-bottom,0px) + 86px)}
+}
+
+/* v3判词修：内页照片按实际比例完整显示，竖图竖框不裁脸 */
+#inner{height:min(80dvh,580px);top:47%}
+#photoArea .single{width:min(50vw,172px);margin:0 auto}
+#photoArea .single img{width:100%;height:auto;aspect-ratio:3/4;object-fit:contain;background:#fffdf4}
+#photoArea .grid figure img{height:auto;aspect-ratio:3/4;object-fit:contain;background:#fffdf4}
+#peek img{height:auto;aspect-ratio:3/4;object-fit:contain}
+body.elder #photoArea .single{width:min(52vw,172px)}
+body.elder #photoArea .single img,body.elder #photoArea .grid img{height:auto}
+@media (max-height:500px){
+ #inner{height:min(96dvh,430px);padding:12px 20px 10px}
+ #photoArea .caption{display:none}
+ #photoArea .single{width:min(18vw,112px)}#photoArea .single img{height:auto}
+ #photoArea .grid img{height:auto}
+}
 </style>
 </head>
 <body>
 <div id="backdrop"></div><div id="vignette"></div>
+<div id="poster"><div class="ptile"><i>春</i></div><div class="ptext">有人给你留了一张牌</div></div>
 <div id="cardWrap"><div class="pages"></div><div class="frame"></div><div class="spine"></div></div>
 <div id="stage"></div>
 <div class="eyebrow">丁未新春 · 二〇二七</div>
 <div class="headline">给爸爸妈妈<small id="headlineSub">摸一张牌 · 好意头</small></div>
 <div id="tierChip"></div>
-<div id="peek"><img id="peekImg" alt=""><span>照片在内页</span></div>
+<div id="peek"><img id="peekImg" alt=""><span>搪胶照片</span></div>
 <div id="hint"></div>
 <button id="help" aria-label="帮助">?</button>
 <div id="inner">
  <div class="to">给爸爸妈妈：</div>
  <div class="theme">团 团 圆 圆 · 灯 火 可 亲</div>
  <div id="photoArea"></div>
- <p class="body" id="blessBody"></p>
+ <p class="body" id="blessBody"></p><div id="capWarn"></div>
  <div id="extraLine">摸到好牌 · 日子顺顺当当</div>
  <div id="fuBand">福 福 福 福</div>
  <div class="divider"></div>
  <div class="foot"><div class="seal" id="seal">福</div><div class="from" id="fromBox">新春大吉<br>—— 孩子敬上</div></div>
 </div>
+<button id="replaySmall">再摸一次</button><button id="soundBtn" aria-label="声音开关">声</button>
 <div id="guide"><b id="guideTitle">卡住了？三步就好</b><p id="guideText"></p><button id="guideNext">知道了</button></div>
 <div class="bar">
  <div class="row">
@@ -145,11 +213,23 @@ return Object.assign({},__CORE,{ACESFilmicToneMapping,AddEquation,AddOperation,A
 // 破框麻将 v2：牌翻开揭晓 -> 化作金光散开 -> 贺卡从牌位长出（封面完整露福字，不贴牌）
 // 三档：9.9 单牌名字祝福(无照片,仪式完整) / 19.9 单牌+内页1张搪胶照片+排版标识 / 39.9 四小牌逐张翻,每张一种风格照片
 const stage=document.getElementById('stage'), hint=document.getElementById('hint');
-const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.75));
+const Q=new URLSearchParams(location.search);
+const MODE=Q.get('mode')==='buyer'?'buyer':'recipient';
+const ELDER=Q.get('elder')==='1'||Q.get('audience')==='parents';
+const REDUCED=matchMedia('(prefers-reduced-motion: reduce)').matches;
+document.body.classList.add(MODE); if(ELDER)document.body.classList.add('elder');
+const TO_NAME=Q.get('to')||'爸爸妈妈', FROM_NAME=Q.get('from')||'孩子';
+const CUSTOM_TEXT=Q.get('text')||'';
+function cardKey(){const raw=(Q.get('card')||'')+'|'+(Q.get('tier')||'')+'|'+TO_NAME+'|'+CUSTOM_TEXT;
+  let h=0;for(const c of raw)h=((h<<5)-h+c.charCodeAt(0))|0;return 'mahjong-opened-'+(h>>>0).toString(36);}
+let renderer=null,webglOK=true;
+try{renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});}
+catch(e){webglOK=false;}
+let dprCap=Math.min(devicePixelRatio||1,1.75);
+if(webglOK)renderer.setPixelRatio(dprCap);
 renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.05;
 renderer.outputColorSpace=THREE.SRGBColorSpace;
-stage.appendChild(renderer.domElement);
+if(webglOK)stage.appendChild(renderer.domElement);
 const camera=new THREE.PerspectiveCamera(36,1,0.1,100);
 
 function buildEnvironment(){
@@ -166,7 +246,7 @@ function buildEnvironment(){
   const pmrem=new THREE.PMREMGenerator(renderer);
   const tex=pmrem.fromScene(env,0.04).texture; pmrem.dispose(); return tex;
 }
-const envTex=buildEnvironment();
+let envTex=webglOK?buildEnvironment():null;
 
 function makeTex(w,h,draw){
   const c=document.createElement('canvas');c.width=w;c.height=h;
@@ -195,12 +275,13 @@ const STYLES=[['vinyl','搪胶'],['clay','黏土'],['perler','拼豆'],['oil','�
 function buildTextures(imgs){
   nameTex=makeTex(512,704,(x,w,h)=>{
     ivoryBase(x,w,h);
-    '爸爸妈妈'.split('').forEach((ch,i)=>carved(x,ch,w/2-58,172+i*128,'900 118px "Noto Serif SC","Songti SC",serif','#2b2620'));
+    const nm=[...TO_NAME].slice(0,4),nfs=nm.length>3?104:118;
+    nm.forEach((ch,i)=>carved(x,ch,w/2-58,172+i*128,'900 '+nfs+'px "Noto Serif SC","Songti SC",serif','#2b2620'));
     x.save();x.translate(w/2+112,512);x.rotate(-0.05);
     x.shadowColor='rgba(90,20,14,.45)';x.shadowBlur=10;x.shadowOffsetY=4;
     x.fillStyle='#9e2b25';rr(x,-52,-72,104,144,10);x.fill();x.shadowBlur=0;
-    x.fillStyle='#f6eeda';x.textAlign='center';x.font='900 44px "Noto Serif SC","Songti SC",serif';
-    '好意头'.split('').forEach((ch,i)=>x.fillText(ch,0,-22+i*50));x.restore();
+    x.fillStyle='#f6eeda';x.textAlign='center';x.font='900 42px "Noto Serif SC","Songti SC",serif';
+    '好意头'.split('').forEach((ch,i)=>x.fillText(ch,0,-30+i*46));x.restore();
   });
   backTex=makeTex(512,704,(x,w,h)=>{
     const g=x.createRadialGradient(w/2,h*0.42,60,w/2,h/2,w*0.95);
@@ -264,21 +345,22 @@ function buildGlow(){
 let particles=null,particleVel=null,particleT=-1;
 function spawnParticles(){
   if(particles){scene.remove(particles);particles.geometry.dispose();}
-  const per=260,n=per*tiles.length,pos=new Float32Array(n*3);particleVel=new Float32Array(n*3);
+  const per=REDUCED?40:150,n=per*tiles.length,pos=new Float32Array(n*3);particleVel=new Float32Array(n*3);
   let i=0;
   for(const t of tiles)for(let k=0;k<per;k++,i++){
     pos[i*3]=t.pos.x+(Math.random()-0.5)*W*t.scale;
     pos[i*3+1]=t.pos.y+(Math.random()-0.5)*H*t.scale;
     pos[i*3+2]=0.25+Math.random()*0.2;
-    const a=Math.random()*Math.PI*2,sp=0.25+Math.random()*0.85;
-    particleVel[i*3]=Math.cos(a)*sp;particleVel[i*3+1]=Math.sin(a)*sp+0.55;particleVel[i*3+2]=0.2+Math.random()*0.5;
+    // 收束进福字中心(0,0.1)：速度朝中心+切向旋入，像化成光被卡吸走，不是散掉
+    const dx=0-pos[i*3],dy=0.1-pos[i*3+1],dl=Math.hypot(dx,dy)||1,sp=0.55+Math.random()*0.7;
+    particleVel[i*3]=dx/dl*sp-dy/dl*0.35;particleVel[i*3+1]=dy/dl*sp+dx/dl*0.35;particleVel[i*3+2]=0.1+Math.random()*0.3;
   }
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));
   if(!spawnParticles.dotTex)spawnParticles.dotTex=makeTex(64,64,(x,w,h)=>{
     const gr=x.createRadialGradient(32,32,2,32,32,30);
     gr.addColorStop(0,'rgba(255,240,200,1)');gr.addColorStop(.4,'rgba(255,214,130,.85)');gr.addColorStop(1,'rgba(255,205,110,0)');
     x.fillStyle=gr;x.fillRect(0,0,w,h);});
-  particles=new THREE.Points(g,new THREE.PointsMaterial({color:0xffd98a,size:0.085,map:spawnParticles.dotTex,
+  particles=new THREE.Points(g,new THREE.PointsMaterial({color:0xffd98a,size:0.06,map:spawnParticles.dotTex,
     transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,sizeAttenuation:true}));
   scene.add(particles);particleT=performance.now();
 }
@@ -298,10 +380,10 @@ function makeTile(frontTexture){
   const tF=new THREE.Mesh(trimGeo,mats.gold);tF.position.z=D/2-0.004;group.add(tF);
   const tB=new THREE.Mesh(trimGeo,mats.gold);tB.position.z=-D/2+0.004;tB.rotation.y=Math.PI;group.add(tB);
   scene.add(group);
-  return {group,mats,baseY:Math.PI-0.42,offY:0,offX:0,pos:new THREE.Vector3(),scale:1,tilt:0,flipped:false,anim:null,phase:Math.random()*6};
+  return {group,mats,baseY:Math.PI-0.42,offY:0,offX:0,pos:new THREE.Vector3(),scale:1,tilt:0,flipped:false,anim:null,phase:Math.random()*6,press:0,shakeT:0};
 }
 
-let tiles=[],state='loading',tier='19.9',glowT=-1,token=0,dissolveAnim=null,fontReady=false;
+let preGlow=false;let tiles=[],state='loading',tier=['9.9','19.9','39.9'].includes(Q.get('tier'))?Q.get('tier'):'19.9',glowT=-1,token=0,dissolveAnim=null,fontReady=false;
 const easeOutBack=t=>{const c=1.35;return 1+(c+1)*Math.pow(t-1,3)+c*Math.pow(t-1,2);};
 const easeOut=t=>1-Math.pow(1-t,3);
 
@@ -312,7 +394,7 @@ const TIER_UI={
 };
 function layoutTiles(){
   const aspect=innerWidth/innerHeight;
-  if(tiles.length===1){tiles[0].pos.set(0,0,0);tiles[0].scale=1;tiles[0].tilt=-0.04;}
+  if(tiles.length===1){if(tier==='19.9'){tiles[0].pos.set(-0.62,0.05,0);tiles[0].scale=0.88;}else{tiles[0].pos.set(0,0,0);tiles[0].scale=1;}tiles[0].tilt=-0.04;}
   else if(tiles.length===4){
     if(aspect<0.85){ // 手机 2x2
       const p=[[-0.52,0.74],[0.52,0.74],[-0.52,-0.74],[0.52,-0.74]];
@@ -353,11 +435,11 @@ function reset(){
   document.getElementById('peek').classList.toggle('show',tier==='19.9');
   hint.textContent=TIER_UI[tier].hint;
   buildPhotoArea();applyText();
-  wrongTaps=0;hideGuide();resetIdle();
+  wrongTaps=0;hideGuide();resetIdle();document.getElementById('replaySmall').style.display='none';startLoop();
 }
 function flipTile(t){
   if(t.flipped||t.anim)return;
-  t.anim={from:t.baseY,to:t.baseY+Math.PI,t0:performance.now(),dur:880};
+  t.anim={from:t.baseY,to:t.baseY+Math.PI,t0:performance.now(),dur:REDUCED?300:880};sfx('clack');buzz(15);startLoop();
   clearTimeout(idleTimer);hideGuide();
   document.getElementById('peek').classList.remove('show');
 }
@@ -366,12 +448,13 @@ function onFlipDone(){
   if(tiles.some(t=>t.anim))return; // 还有牌在翻,等最后一张
   const flipped=tiles.filter(t=>t.flipped).length;
   if(!allFlipped()){state='back';hint.textContent=`已翻 ${flipped} / ${tiles.length} 张 · 继续点下一张`;resetIdle();return;}
-  state='reveal';hint.textContent=tier==='39.9'?'四张都翻开了 · 好意头拉满':'好意头 · 摸到啦';
+  state='reveal';hint.textContent=tier==='39.9'?'四张都翻开了 · 好意头拉满':'好意头 · 摸到啦';sfx('reveal');buzz(20);
   const tk=token;
-  setTimeout(()=>{if(tk===token&&state==='reveal')startDissolve();},1150);
+  setTimeout(()=>{if(tk===token&&state==='reveal'){glowT=performance.now();preGlow=true;startLoop();}},REDUCED?150:700); // 牌边先泛金光
+  setTimeout(()=>{if(tk===token&&state==='reveal')startDissolve();},REDUCED?450:1250);
 }
 function startDissolve(){
-  state='dissolve';hint.textContent='';document.getElementById('tierChip').style.opacity=0;
+  state='dissolve';preGlow=false;hint.textContent='';sfx('card');startLoop();document.getElementById('tierChip').style.opacity=0;
   document.getElementById('backdrop').classList.add('dim');
   spawnParticles();glowT=performance.now();
   dissolveAnim={t0:performance.now(),dur:1250};
@@ -381,39 +464,84 @@ function cardReady(){
   const cw=document.getElementById('cardWrap');
   cw.style.opacity=1;cw.style.transform='translate(-50%,-50%) rotate(-1.2deg) scale(1)';
   for(const t of tiles)t.group.visible=false;
+  if(MODE==='recipient')document.getElementById('replaySmall').style.display='block';
   resetIdle();
 }
 
+// 代码合成材质声：零下载，只在按下/揭晓/贺卡出现三时刻；静音下仪式照常
+let actx=null,muted=false;
+try{muted=localStorage.getItem('mahjong-muted')==='1';}catch(e){}
+function audioUnlock(){try{if(!actx)actx=new (window.AudioContext||window.webkitAudioContext)();
+  if(actx.state==='suspended')actx.resume();}catch(e){}}
+function buzz(ms){try{if(navigator.vibrate)navigator.vibrate(ms);}catch(e){}} // 安卓守卫，iOS无接口不承诺
+function sfx(kind){if(muted||!actx||actx.state!=='running')return;
+  const t0=actx.currentTime;
+  const noise=(dur,freq,q,gain)=>{const len=actx.sampleRate*dur,buf=actx.createBuffer(1,len,actx.sampleRate),d=buf.getChannelData(0);
+    for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len);
+    const src=actx.createBufferSource();src.buffer=buf;
+    const f=actx.createBiquadFilter();f.type='bandpass';f.frequency.value=freq;f.Q.value=q;
+    const g=actx.createGain();g.gain.setValueAtTime(gain,t0);g.gain.exponentialRampToValueAtTime(0.0001,t0+dur);
+    src.connect(f).connect(g).connect(actx.destination);src.start(t0);};
+  const tone=(freq,dur,gain,type='sine',delay=0)=>{const o=actx.createOscillator(),g=actx.createGain();
+    o.type=type;o.frequency.value=freq;const st=t0+delay;
+    g.gain.setValueAtTime(0,st);g.gain.linearRampToValueAtTime(gain,st+0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001,st+dur);o.connect(g).connect(actx.destination);o.start(st);o.stop(st+dur+0.05);};
+  if(kind==='clack'){noise(0.07,1900,2.2,0.20);tone(215,0.12,0.10,'triangle');}        // 麻将落桌哒
+  else if(kind==='reveal'){noise(0.05,2600,3,0.10);tone(1320,0.5,0.05);tone(1980,0.4,0.03,'sine',0.05);} // 瓷碰揭晓
+  else if(kind==='card'){tone(140,0.28,0.09,'triangle');noise(0.16,900,1.2,0.05);tone(880,0.6,0.025,'sine',0.08);} // 贺卡出现闷响+微光
+}
+const soundBtn=document.getElementById('soundBtn');
+function paintSound(){soundBtn.textContent=muted?'静':'声';}
+paintSound();
+soundBtn.addEventListener('click',e=>{e.stopPropagation();muted=!muted;paintSound();
+  try{localStorage.setItem('mahjong-muted',muted?'1':'0');}catch(err){} if(!muted){audioUnlock();sfx('clack');}});
+
 let drag=null,wrongTaps=0;
-stage.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,moved:0,t:performance.now()};stage.setPointerCapture(e.pointerId);resetIdle();});
-stage.addEventListener('pointermove',e=>{if(!drag)return;
-  const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
-  drag.moved=Math.max(drag.moved,Math.hypot(dx,dy));
-  if(state==='back'){for(const t of tiles){t.offY=THREE.MathUtils.clamp(t.offY+dx*0.006,-0.9,0.9);t.offX=THREE.MathUtils.clamp(t.offX+dy*0.004,-0.4,0.4);}}
-  drag.x=e.clientX;drag.y=e.clientY;});
 function tileScreenPos(t){
   const v=t.pos.clone().project(camera);
   return {x:(v.x+1)/2*innerWidth,y:(1-v.y)/2*innerHeight};
 }
-stage.addEventListener('pointerup',e=>{
-  if(!drag)return;const tap=drag.moved<8&&performance.now()-drag.t<450;drag=null;
-  if(!tap)return;
+function nearestTile(x,y){let best=null,bd=1e9;
+  for(const t of tiles){if(t.flipped||t.anim)continue;const p=tileScreenPos(t);
+    const d=Math.hypot(x-p.x,y-p.y);if(d<bd){bd=d;best=t;}}
+  const reach=tiles.length===1?Math.min(innerWidth,innerHeight)*0.46:Math.min(innerWidth,innerHeight)*0.36;
+  return bd<reach?best:null;}
+function actAt(x,y){ // 轻点/拖翻/长按三路都走这里
   if(state==='back'||state==='flip'){
-    let best=null,bd=1e9;
-    for(const t of tiles){if(t.flipped)continue;const p=tileScreenPos(t);
-      const d=Math.hypot(e.clientX-p.x,e.clientY-p.y);if(d<bd){bd=d;best=t;}}
-    const reach=tiles.length===1?Math.min(innerWidth,innerHeight)*0.42:Math.min(innerWidth,innerHeight)*0.34;
-    if(best&&bd<reach){state='flip';flipTile(best);}else wrongTap();
-  }
-  else if(state==='card'){
+    const best=nearestTile(x,y);
+    if(best){state='flip';flipTile(best);}else wrongTap(x,y);
+  }else if(state==='card'){
     const r=document.getElementById('cardWrap').getBoundingClientRect();
-    if(e.clientX>r.left&&e.clientX<r.right&&e.clientY>r.top&&e.clientY<r.bottom)openInner();else wrongTap();
-  }
-  else if(state==='inner')closeInner();
+    if(x>r.left-30&&x<r.right+30&&y>r.top-30&&y<r.bottom+30)openInner();else wrongTap(x,y);
+  }else if(state==='inner')closeInner();
+}
+stage.addEventListener('pointerdown',e=>{
+  audioUnlock(); // 第一指解锁声音
+  drag={x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,moved:0,t:performance.now(),fired:false};
+  try{stage.setPointerCapture(e.pointerId);}catch(err){}
+  resetIdle();
+  const t=(state==='back'||state==='flip')?nearestTile(e.clientX,e.clientY):null;
+  if(t){t.press=1;startLoop();} // 按下立刻下压反馈
+  drag.longTimer=setTimeout(()=>{if(drag&&!drag.fired){drag.fired=true;actAt(drag.sx,drag.sy);}},380); // 长按通翻
 });
-function openInner(){clearTimeout(idleTimer);hideGuide();state='inner';document.getElementById('inner').classList.add('show');hint.textContent='点任意处合上';}
+stage.addEventListener('pointermove',e=>{if(!drag)return;
+  const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+  drag.moved=Math.max(drag.moved,Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy));
+  if(state==='back'||state==='flip'){for(const t of tiles){t.offY=THREE.MathUtils.clamp(t.offY+dx*0.006,-0.9,0.9);t.offX=THREE.MathUtils.clamp(t.offX+dy*0.004,-0.4,0.4);}startLoop();}
+  drag.x=e.clientX;drag.y=e.clientY;});
+stage.addEventListener('pointerup',e=>{
+  if(!drag)return;clearTimeout(drag.longTimer);
+  for(const t of tiles)t.press=0;
+  const wasFired=drag.fired,moved=drag.moved;drag=null;
+  if(wasFired)return;
+  actAt(e.clientX,e.clientY); // 轻点与拖翻(任意距离松手)都翻，不静默吞
+});
+stage.addEventListener('pointercancel',()=>{if(drag)clearTimeout(drag.longTimer);drag=null;for(const t of tiles)t.press=0;});
+function openInner(){clearTimeout(idleTimer);hideGuide();state='inner';
+  if(MODE==='recipient'){try{localStorage.setItem(cardKey(),'1');}catch(e){}}document.getElementById('inner').classList.add('show');hint.textContent='点任意处合上';}
 function closeInner(){state='card';resetIdle();document.getElementById('inner').classList.remove('show');hint.textContent='点贺卡打开看祝福';}
 document.getElementById('replay').addEventListener('click',reset);
+document.getElementById('replaySmall').addEventListener('click',e=>{e.stopPropagation();reset();});
 document.querySelectorAll('[data-tier]').forEach(b=>b.addEventListener('click',()=>{
   document.querySelectorAll('[data-tier]').forEach(x=>x.classList.remove('on'));b.classList.add('on');
   tier=b.dataset.tier;reset();
@@ -425,13 +553,24 @@ const TEXTS={
  48:'新的一年愿灯火常明，饭菜常香，你们健康平安，我在外头就安心。等我回家一起包饺子，守岁到天明，团圆。',
  60:'新的一年愿灯火常明，饭菜常香，你们健康平安，我在外头就安心。等我回家一起包饺子，守岁到天明，团圆。妈做的年夜饭想了一整年。',
  90:'新的一年愿灯火常明，饭菜常香，你们健康平安，我在外头就安心。等我回家一起包饺子，守岁到天明，团圆。妈做的年夜饭想了一整年。爸少喝酒，妈早休息，身体最重要。开春带你们看看我工作的地方。'};
-let lenKey=90;
+let lenKey=48;
 function applyText(){
-  const t=TEXTS[lenKey],el=document.getElementById('blessBody');
-  el.textContent=t;
-  const n=[...t].length,photo=tier!=='9.9';
-  if(photo){el.style.fontSize=n>60?'15px':'16.5px';el.style.lineHeight=n>60?'1.75':'1.85';}
-  else{el.style.fontSize=n>60?'17.5px':'19px';el.style.lineHeight=n>60?'2.0':'2.1';}
+  let t=CUSTOM_TEXT||TEXTS[lenKey];
+  const warn=document.getElementById('capWarn');
+  const n0=[...t].length;
+  if(n0>75){warn.style.display='block';
+    warn.textContent=MODE==='buyer'?('祝福 '+n0+' 字超过 75 字上限，制作时请删减，超出部分不会排进卡里。'):'';
+    t=[...t].slice(0,75).join('');}
+  else warn.style.display='none';
+  const el=document.getElementById('blessBody');el.textContent=t;
+  const n=[...t].length;
+  // 容量合同 ≤48原字号 / 49-60 ×0.9 / 61-75 ×0.8，但全站下限16.5px、体面版下限18px（39.9写满不最小）
+  const base=ELDER?20:19,floor=ELDER?18:16.5;
+  const fs=Math.max(floor,base*(n<=48?1:n<=60?0.9:0.8));
+  el.style.fontSize=fs+'px';el.style.lineHeight=ELDER?'1.9':'1.85';el.style.fontWeight=ELDER?'600':'400';
+  document.querySelector('#inner .to').textContent='给'+TO_NAME+'：';
+  document.querySelector('.headline').firstChild.textContent='给'+TO_NAME;
+  document.getElementById('fromBox').innerHTML='新春大吉<br>—— '+FROM_NAME+'敬上';
   document.getElementById('lenBtn').textContent='祝福 '+lenKey+'字';
 }
 document.getElementById('lenBtn').addEventListener('click',()=>{
@@ -459,7 +598,10 @@ document.getElementById('guideNext').addEventListener('click',()=>{
   document.getElementById('guideText').textContent=lines[guideStep];
   if(guideStep===lines.length-1)document.getElementById('guideNext').textContent='知道了';
 });
-function wrongTap(){wrongTaps++;if(wrongTaps>=3){wrongTaps=0;showGuide('反复点错');}}
+function wrongTap(x,y){wrongTaps++;
+  for(const t of tiles)if(!t.flipped)t.shakeT=performance.now(); // 点偏轻晃纠正，不静默
+  startLoop();
+  if(wrongTaps>=3){wrongTaps=0;showGuide('反复点错');}}
 function resetIdle(){clearTimeout(idleTimer);
   idleTimer=setTimeout(()=>{if(state==='back'||state==='card')showGuide('停留超时');},15000);}
 document.getElementById('help').addEventListener('click',()=>showGuide('手动帮助'));
@@ -470,7 +612,7 @@ function resize(){
   let needW,needH;
   if(tier==='39.9'&&camera.aspect<0.85){needW=1.18;needH=1.62;}
   else if(tier==='39.9'){needW=2.75;needH=1.05;}
-  else{needW=1.02;needH=1.56;}
+  else if(tier==='19.9'){needW=1.45;needH=1.5;}else{needW=1.02;needH=1.56;}
   const dist=Math.max(needW/(Math.tan(THREE.MathUtils.degToRad(18))*camera.aspect),
                       needH/Math.tan(THREE.MathUtils.degToRad(18)));
   camera.position.set(0,0.08,dist);camera.lookAt(0,0.02,0);camera.updateProjectionMatrix();
@@ -478,21 +620,29 @@ function resize(){
 }
 addEventListener('resize',resize);
 
-let lastNow=performance.now();
+let lastNow=performance.now(),loopOn=false,frameSlow=0;
+function needsLoop(){return ['back','flip','reveal','dissolve','loading'].includes(state)||!!particles||glowT>0||preGlow
+  ||tiles.some(t=>t.anim||t.press||t.shakeT);}
+function startLoop(){if(!webglOK||loopOn)return;loopOn=true;lastNow=performance.now();requestAnimationFrame(frame);}
 function frame(now){
-  requestAnimationFrame(frame);
-  const dt=Math.min(0.05,(now-lastNow)/1000);lastNow=now;
+  const rawDt=now-lastNow,dt=Math.min(0.05,rawDt/1000);lastNow=now;
+  // 帧时自动降DPR 1.75→1.5→1.25 只降不升
+  if(rawDt>26&&rawDt<200){if(++frameSlow>=45){frameSlow=0;
+    if(dprCap>1.5)dprCap=1.5;else if(dprCap>1.25)dprCap=1.25;
+    renderer.setPixelRatio(Math.min(devicePixelRatio||1,dprCap));resize();}}
+  else frameSlow=Math.max(0,frameSlow-2);
   for(const t of tiles){
     if(t.anim){
-      const p=Math.min(1,(now-t.anim.t0)/t.anim.dur),e=easeOutBack(p);
+      const p=Math.min(1,(now-t.anim.t0)/t.anim.dur),e=REDUCED?easeOut(p):easeOutBack(p);
       t.baseY=t.anim.from+(t.anim.to-t.anim.from)*e;
-      if(e>=0.9&&glowT<0&&tiles.filter(x=>x!==t).every(x=>x.flipped))glowT=now;
       if(p>=1){t.anim=null;t.flipped=true;onFlipDone();}
     }
-    const bob=(state==='back'||state==='flip')?Math.sin(now*0.0011+t.phase)*0.035:0;
-    t.group.rotation.set(0.08+t.offX,t.baseY+t.offY,t.tilt);
-    t.group.position.set(t.pos.x,t.pos.y+bob,t.pos.z);
-    if(state!=='dissolve')t.group.scale.setScalar(t.scale);
+    const bob=(!REDUCED&&(state==='back'||state==='flip'))?Math.sin(now*0.0011+t.phase)*0.035:0;
+    let shake=0;
+    if(t.shakeT){const a=(now-t.shakeT)/450;if(a>=1)t.shakeT=0;else shake=Math.sin(a*Math.PI*4)*(1-a)*0.06;}
+    t.group.rotation.set(0.08+t.offX-(t.press?0.05:0),t.baseY+t.offY+shake,t.tilt);
+    t.group.position.set(t.pos.x,t.pos.y+bob-(t.press?0.03:0),t.pos.z);
+    if(state!=='dissolve')t.group.scale.setScalar(t.scale*(t.press?0.97:1));
   }
   if(dissolveAnim){
     const p=Math.min(1,(now-dissolveAnim.t0)/dissolveAnim.dur),e=easeOut(p);
@@ -502,7 +652,7 @@ function frame(now){
       t.group.position.y=t.pos.y+0.22*e;
     }
     const cw=document.getElementById('cardWrap');
-    const cp=THREE.MathUtils.clamp((p-0.22)/0.78,0,1),ce=easeOutBack(cp);
+    const cp=THREE.MathUtils.clamp((p-0.22)/0.78,0,1),ce=REDUCED?easeOut(cp):easeOutBack(cp);
     cw.style.opacity=Math.min(1,cp*1.6).toFixed(3);
     cw.style.transform=`translate(-50%,-50%) rotate(${(-4+2.8*ce).toFixed(2)}deg) scale(${(0.55+0.45*ce).toFixed(3)})`;
     if(p>=1){dissolveAnim=null;cardReady();}
@@ -513,41 +663,75 @@ function frame(now){
       pos.array[i*3]+=particleVel[i*3]*dt;
       pos.array[i*3+1]+=particleVel[i*3+1]*dt;
       pos.array[i*3+2]+=particleVel[i*3+2]*dt;
-      particleVel[i*3+1]+=0.35*dt;particleVel[i*3]*=(1-0.6*dt);particleVel[i*3+1]*=(1-0.35*dt);
+      particleVel[i*3]*=(1-1.1*dt);particleVel[i*3+1]*=(1-1.1*dt);
     }
     pos.needsUpdate=true;
-    particles.material.opacity=age<0.25?age/0.25*0.95:Math.max(0,0.95*(1-(age-0.25)/1.5));
+    particles.material.opacity=age<0.25?age/0.25*0.75:Math.max(0,0.75*(1-(age-0.25)/1.5));
     if(age>1.9){scene.remove(particles);particles=null;particleT=-1;}
   }
   let glowA=0;
   if(glow&&glowT>0){const gt=(now-glowT)/1000;
     glowA=gt<0.18?gt/0.18:Math.max(0,1-(gt-0.18)/0.95);
-    if(gt>1.3)glowT=-1;}
-  if(glow)glow.material.opacity=glowA*0.8;
-  for(const t of tiles)t.mats.gold.emissiveIntensity=glowA*0.5;
+    if(gt>1.3&&!preGlow)glowT=-1;}
+  if(glow)glow.material.opacity=glowA*(preGlow?0.45:0.65);
+  for(const t of tiles)t.mats.gold.emissiveIntensity=preGlow?0.85:glowA*0.5; // 化开前牌边先泛金光
   renderer.render(scene,camera);
+  if(needsLoop())requestAnimationFrame(frame);else loopOn=false; // 读祝福停循环
 }
-requestAnimationFrame(frame);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)startLoop();});
+if(webglOK){
+  renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();loopOn=false;
+    document.getElementById('poster').classList.remove('gone');hint.textContent='稍等一下，牌马上回来';});
+  renderer.domElement.addEventListener('webglcontextrestored',()=>{
+    envTex=buildEnvironment(); // PMREM须重建，否则牌变黑
+    for(const t of tiles)for(const m of Object.values(t.mats)){m.envMap=envTex;m.needsUpdate=true;}
+    document.getElementById('poster').classList.add('gone');startLoop();});
+}
 
 function loadImg(src){return new Promise(res=>{
   const img=new Image();img.onload=()=>res(img);img.onerror=()=>res(null);img.src=src;
   setTimeout(()=>res(img.complete&&img.naturalWidth?img:null),3000);});}
 document.getElementById('peekImg').src=window.__IMGS.vinyl;
-Promise.all([
-  Promise.race([document.fonts.load('900 118px "Noto Serif SC"','爸爸妈妈好意头春搪胶黏土拼豆油画'),
-    new Promise(r=>setTimeout(r,2500))]),
-  loadImg(window.__IMGS.vinyl),loadImg(window.__IMGS.clay),
-  loadImg(window.__IMGS.perler),loadImg(window.__IMGS.oil),
-]).then(([,vinyl,clay,perler,oil])=>{
-  fontReady=document.fonts.check('900 118px "Noto Serif SC"','爸');
-  buildTextures({vinyl,clay,perler,oil});buildGlow();resize();reset();
-});
+document.querySelectorAll('[data-tier]').forEach(b=>b.classList.toggle('on',b.dataset.tier===tier));
+function posterGone(){document.getElementById('poster').classList.add('gone');}
+function fallbackCard(){ // WebGL失败/减动效兜底：海报点开淡化揭晓，祝福照常
+  posterGone();buildPhotoArea();applyText();
+  const cw=document.getElementById('cardWrap');
+  cw.style.opacity=1;cw.style.transform='translate(-50%,-50%) rotate(-1.2deg) scale(1)';
+  state='card';hint.textContent='点贺卡打开看祝福';
+  if(MODE==='recipient')document.getElementById('replaySmall').style.display='block';
+}
+if(!webglOK){fallbackCard();}
+else{
+  // 分层：海报壳先画；只下本档照片（9.9不下、19.9只搪胶、39.9四张）
+  const need=tier==='39.9'?STYLES.map(([k])=>k):tier==='19.9'?['vinyl']:[];
+  Promise.all([
+    Promise.race([document.fonts.load('900 118px "Noto Serif SC"','爸爸妈妈好意头春搪胶黏土拼豆油画'),
+      new Promise(r=>setTimeout(r,2500))]),
+    ...need.map(k=>loadImg(window.__IMGS[k]).then(img=>[k,img])),
+  ]).then(([,...pairs])=>{
+    fontReady=document.fonts.check('900 118px "Noto Serif SC"','爸');
+    const imgs={};for(const [k,img] of pairs)imgs[k]=img;
+    buildTextures(imgs);buildGlow();resize();reset();posterGone();
+    // 二次打开：按卡记忆，落「卡已在桌上」封面+再摸一次；买家不读
+    let opened=false;
+    if(MODE==='recipient'&&Q.get('fresh')!=='1'){try{opened=localStorage.getItem(cardKey())==='1';}catch(e){}}
+    if(opened){for(const t of tiles){t.flipped=true;t.group.visible=false;}
+      document.getElementById('peek').classList.remove('show');cardReady();
+      hint.textContent='卡已在桌上 · 点贺卡看祝福';}
+  });
+}
 
-window.__probe=()=>({state,tier,fontReady,
+window.__probe=()=>({state,tier,mode:MODE,elder:ELDER,webglOK,dprCap,loopOn,fontReady,
   tiles:tiles.length,flipped:tiles.filter(t=>t.flipped).length,
   tileVisible:tiles.some(t=>t.group.visible&&t.mats.front.opacity>0.05),
   cardOpacity:document.getElementById('cardWrap').style.opacity,
   chip:document.getElementById('tierChip').textContent,
+  barVisible:getComputedStyle(document.querySelector('.bar')).display!=='none',
+  chipVisible:getComputedStyle(document.getElementById('tierChip')).display!=='none',
+  posterGone:document.getElementById('poster').classList.contains('gone'),
+  bodyFont:document.getElementById('blessBody').style.fontSize,
+  title:document.title,
   peek:document.getElementById('peek').classList.contains('show'),
   guide:document.getElementById('guide').classList.contains('show'),
   inner:document.getElementById('inner').classList.contains('show'),
