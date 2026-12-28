@@ -437,20 +437,17 @@ function layoutTiles(){
   const aspect=innerWidth/innerHeight;
   if(tiles.length===1){
     if(tier==='19.9'){
-      const t0=tiles[0];t0.scale=0.88;t0.tilt=-0.04;t0.pos.y=0.05;t0.pos.z=0;
-      // 牌+照片卡作为一组居中：先算像素宽，再反推牌的世界坐标，照片卡紧贴牌右侧
+      const t0=tiles[0];t0.scale=0.92;t0.tilt=-0.04;
+      // 麻将牌本身严格居中：牌中心 = 画面中心，照片卡半叠在牌右下角，不推偏牌
+      t0.pos.set(0,0,0);
       const tilePxW=W*t0.scale/(2*viewHalfW)*innerWidth;
       const tilePxH=H*t0.scale/(2*viewHalfH)*innerHeight;
-      let peekW=innerWidth<600?92:118,gap=innerWidth<600?16:30;
-      if(tilePxW+gap+peekW>innerWidth*0.94){peekW=Math.max(76,innerWidth*0.94-tilePxW-gap);}
-      const groupW=tilePxW+gap+peekW,groupLeft=(innerWidth-groupW)/2;
-      const tileCenterPx=groupLeft+tilePxW/2;
-      t0.pos.x=((tileCenterPx/innerWidth)*2-1)*viewHalfW;
-      const tileCenterPy=innerHeight/2-(t0.pos.y-0.02)/(2*viewHalfH)*innerHeight;
+      let peekW=innerWidth<600?92:118;
       const peekH=peekW*4/3+24,peek=document.getElementById('peek');
       peek.style.width=peekW+'px';
-      peek.style.left=(groupLeft+tilePxW+gap)+'px';
-      peek.style.top=Math.max(110,tileCenterPy+tilePxH/2-peekH-4)+'px';
+      // 半叠：照片卡左缘压进牌右缘约35%卡宽，上下压住牌右下角
+      peek.style.left=Math.min(innerWidth-peekW-10,innerWidth/2+tilePxW/2-peekW*0.35)+'px';
+      peek.style.top=Math.min(innerHeight-peekH-70,innerHeight/2+tilePxH/2-peekH*0.72)+'px';
       peek.style.right='auto';peek.style.bottom='auto';
     }else{tiles[0].pos.set(0,0,0);tiles[0].scale=1;tiles[0].tilt=-0.04;}
   }
