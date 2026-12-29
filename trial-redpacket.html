@@ -297,11 +297,11 @@ function goldShapes(x,w,h,small,style){
     x.lineWidth=2.4;x.strokeRect(cx-11,cy-11,22,22);}
   x.textAlign='center';x.textBaseline='middle';
   if(!small){
-    x.lineWidth=3.4;x.beginPath();x.arc(w/2,h*0.44,w*0.235,0,Math.PI*2);x.stroke();
-    x.lineWidth=1.4;x.beginPath();x.arc(w/2,h*0.44,w*0.205,0,Math.PI*2);x.stroke();
+    x.lineWidth=3.4;x.beginPath();x.arc(w/2,h*0.40,w*0.235,0,Math.PI*2);x.stroke();
+    x.lineWidth=1.4;x.beginPath();x.arc(w/2,h*0.40,w*0.205,0,Math.PI*2);x.stroke();
     x.font='900 '+Math.round(w*0.30)+'px '+SERIF;
-    x.fillText('春',w/2,h*0.44); // 与圆心同高，上下左右居中
-    const vFs=Math.round(w*0.072),vStep=vFs*1.5,vY0=h*0.44-vStep*1.5; // 竖排等距、两列同高、与春字组垂直居中对齐
+    x.fillText('春',w/2,h*0.40); // 与圆心同高，上下左右居中
+    const vFs=Math.round(w*0.072),vStep=vFs*1.5,vY0=h*0.40-vStep*1.5; // 竖排等距、两列同高、与春字组垂直居中对齐
     x.font='900 '+vFs+'px '+SERIF;
     '恭喜发财'.split('').forEach((ch,i)=>x.fillText(ch,w*0.135,vY0+i*vStep));
     '万事如意'.split('').forEach((ch,i)=>x.fillText(ch,w*0.865,vY0+i*vStep));
@@ -315,9 +315,9 @@ function goldShapes(x,w,h,small,style){
     const bFs=Math.round(w*0.058);x.font='700 '+bFs+'px '+SERIF;
     spacedChars(x,'丁未新春',w/2,h*0.925,bFs*1.6);
   }else{
-    x.lineWidth=3;x.beginPath();x.arc(w/2,h*0.46,w*0.26,0,Math.PI*2);x.stroke();
+    x.lineWidth=3;x.beginPath();x.arc(w/2,h*0.42,w*0.26,0,Math.PI*2);x.stroke();
     x.font='900 '+Math.round(w*0.34)+'px '+SERIF;
-    x.fillText('春',w/2,h*0.46);
+    x.fillText('春',w/2,h*0.42);
     const bFs2=Math.round(w*0.07);x.font='700 '+bFs2+'px '+SERIF;
     spacedChars(x,'丁未新春',w/2,h*0.88,bFs2*1.6);
   }
@@ -524,11 +524,18 @@ function roundedRectShape(w,h,r){const s=new THREE.Shape(),x=-w/2,y=-h/2;
   s.lineTo(x+w,y+h-r);s.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
   s.lineTo(x+r,y+h);s.quadraticCurveTo(x,y+h,x,y+h-r);
   s.lineTo(x,y+r);s.quadraticCurveTo(x,y,x+r,y);return s;}
-/* 红包正面：上沿为封口线，中部微凹的信封口 */
-function frontShape(w,h,mouthY){const s=new THREE.Shape(),r=0.14;
+/* 红包正面面板：上沿即红包口（中部微凹），面板只到口子为止——
+   口子以上是内腔，信纸从口子里抽出，不是整面封死再从背后冒头 */
+function frontShape(w,h){const s=new THREE.Shape(),r=0.14;
   s.moveTo(-w/2+r,-h/2);s.lineTo(w/2-r,-h/2);s.quadraticCurveTo(w/2,-h/2,w/2,-h/2+r);
-  s.lineTo(w/2,mouthY);s.quadraticCurveTo(0,mouthY-0.16,-w/2,mouthY);
+  s.lineTo(w/2,h/2);s.quadraticCurveTo(0,h/2-0.13,-w/2,h/2);
   s.lineTo(-w/2,-h/2+r);s.quadraticCurveTo(-w/2,-h/2,-w/2+r,-h/2);return s;}
+/* 口子下方的软影条（内腔在口沿投下的影） */
+const mouthShadowTex=(()=>{const c=document.createElement('canvas');c.width=64;c.height=128;
+  const x=c.getContext('2d'),g=x.createLinearGradient(0,0,0,128);
+  g.addColorStop(0,'rgba(20,2,1,.62)');g.addColorStop(.45,'rgba(20,2,1,.28)');g.addColorStop(1,'rgba(20,2,1,0)');
+  x.fillStyle=g;x.fillRect(0,0,64,128);
+  const t=new THREE.CanvasTexture(c);return t;})();
 /* 封口折盖：铰链在红包顶部，盖子向下折压住正面一截（y 从 0 向下到 -h），
    自由边在下、微弧；撕开时绕顶部铰链向观者掀起翻到背后 */
 function flapShape(w,h){const s=new THREE.Shape(),r=0.14;
@@ -555,7 +562,7 @@ function basePos(i,d){
   return{x:-3.45+i*2.3,y:0.15};
 }
 function buildPacket(i,d){
-  const{w,h,small}=d,flapH=h*0.20,mouthY=h/2;
+  const{w,h,small}=d,flapH=h*0.20,topY=h/2,mouthY=topY-flapH*0.58,frontH=mouthY+h/2,frontCY=(mouthY-h/2)/2;
   const g=new THREE.Group();
   // 两层接触影：近实影 blur≈6px 透明度0.35 / 远柔影 blur≈28px 0.18（光左上→影右下）
   const shFar=new THREE.Mesh(new THREE.PlaneGeometry(w*1.52,h*1.18),
@@ -568,11 +575,23 @@ function buildPacket(i,d){
   const backGeo=new THREE.ExtrudeGeometry(roundedRectShape(w,h,0.14),
     {depth:0.045,bevelEnabled:true,bevelThickness:0.02,bevelSize:0.018,bevelSegments:2,curveSegments:20});
   const backTex=makeTex(640,Math.round(640*h/w),(x,cw,ch)=>redPaper(x,cw,ch,false));
-  const back=new THREE.Mesh(backGeo,paperMat(backTex));back.position.z=-0.055;g.add(back);
-  // 内衬（封口打开后露出的金米色内里）
-  const lining=new THREE.Mesh(shapeGeo(roundedRectShape(w*0.94,flapH*0.72,0.08)),
-    phys({color:0x9a6a38,bumpMap:paperBump(256,128),bumpScale:1.4,metalness:0,roughness:0.95,envMap:envTex,envMapIntensity:0.15}));
-  lining.position.set(0,mouthY-flapH*0.32,0.02);g.add(lining);
+  const back=new THREE.Mesh(backGeo,paperMat(backTex));back.position.z=-0.09;g.add(back);
+  // 内腔：口子以上、信纸背后的暗部内衬（掀盖后露出口子，不是空白一块）
+  const cavityTex=makeTex(512,256,(x,cw,ch)=>{
+    const g=x.createLinearGradient(0,0,0,ch);
+    g.addColorStop(0,'#3a100a');g.addColorStop(.55,'#571a10');g.addColorStop(1,'#2a0a06');
+    x.fillStyle=g;x.fillRect(0,0,cw,ch);
+    blotches(x,cw,ch,16,['rgba(20,4,2,A)','rgba(214,164,96,A)'],0.16);
+    fibers(x,cw,ch,500,.06,false);speckle(x,cw,ch,1600,.06);
+    for(const fx of[0,cw]){const sg=x.createLinearGradient(fx===0?0:cw,0,fx===0?cw*0.16:cw*0.84,0);
+      sg.addColorStop(0,'rgba(12,2,1,.72)');sg.addColorStop(1,'rgba(12,2,1,0)');
+      x.fillStyle=sg;x.fillRect(0,0,cw,ch);} // 两侧内壁暗部，包住信纸两侧
+    const tg=x.createLinearGradient(0,0,0,ch*0.3);
+    tg.addColorStop(0,'rgba(10,2,1,.66)');tg.addColorStop(1,'rgba(10,2,1,0)');
+    x.fillStyle=tg;x.fillRect(0,0,cw,ch);});
+  const cavity=new THREE.Mesh(new THREE.PlaneGeometry(w*0.97,topY-mouthY+0.34),
+    phys({map:cavityTex,color:0xd8c4ae,metalness:0,roughness:0.96,envMap:envTex,envMapIntensity:0.1}));
+  cavity.position.set(0,(topY+mouthY)/2-0.06,-0.02);g.add(cavity);
   // 信纸 / 照片卡（在背板与正面之间抽出）
   let letter=null,photo=null;
   const lw=w*0.92,lh=small?h*0.86:h*0.76;
@@ -583,7 +602,7 @@ function buildPacket(i,d){
       [cardEdgeMat(),cardEdgeMat(),cardEdgeMat(),cardEdgeMat(),
        letterMat(letterTex,paperBump(512,Math.round(512*lh/lw))),
        cardBackMat()]);
-    letter.position.z=0.02;letter.userData.zoom={kind:'letter',tex:letterTex};g.add(letter);
+    letter.position.z=0.03;letter.userData.zoom={kind:'letter',tex:letterTex};g.add(letter);
     letter.userData.shadow=cardShadow(lw,lh,0);letter.add(letter.userData.shadow);
   }
   if(tier==='19.9'||tier==='39.9'){
@@ -593,27 +612,30 @@ function buildPacket(i,d){
     photo=new THREE.Mesh(bendCard(new THREE.BoxGeometry(pw,ph,0.02,16,20,1),pw,ph,0.015),
       [cardEdgeMat(),cardEdgeMat(),cardEdgeMat(),cardEdgeMat(),
        letterMat(photoTex,paperBump(384,510)),cardBackMat()]);
-    photo.position.z=0;photo.userData={pw,ph,zoom:{kind:'photo',tex:photoTex}};g.add(photo);
+    photo.position.z=0.065;photo.userData={pw,ph,zoom:{kind:'photo',tex:photoTex}};g.add(photo);
     photo.userData.shadow=cardShadow(pw,ph,0);photo.add(photo.userData.shadow);
   }
   // 正面（封口线以下）：纸+金纹同一张贴图单层渲染（无分离金层=无视差重影），
   // 背后挤出体给纸边厚度
-  const frontH=h;
-  const frontEdge=new THREE.Mesh(new THREE.ExtrudeGeometry(roundedRectShape(w,h,0.14),
-    {depth:0.04,bevelEnabled:true,bevelThickness:0.012,bevelSize:0.01,bevelSegments:2,curveSegments:20}),
+  const frontEdge=new THREE.Mesh(new THREE.ExtrudeGeometry(frontShape(w,frontH),
+    {depth:0.03,bevelEnabled:true,bevelThickness:0.01,bevelSize:0.009,bevelSegments:2,curveSegments:20}),
     edgeMat());
-  frontEdge.position.z=0.034;g.add(frontEdge);
+  frontEdge.position.set(0,frontCY,0.05);g.add(frontEdge);
   const frontTex=panelTextures(768,Math.round(768*frontH/w),
     (x,cw,ch,style)=>goldShapes(x,cw,ch,small,style),false);
-  const front=new THREE.Mesh(shapeGeo(roundedRectShape(w,h,0.14)),
+  const front=new THREE.Mesh(shapeGeo(frontShape(w,frontH)),
     panelMat(frontTex,{polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));
-  front.position.z=0.096;g.add(front); // 与挤出体前表面(0.086)拉开层距，防 z-fighting
+  front.position.set(0,frontCY,0.105);g.add(front); // 与挤出体前表面(0.09)拉开层距，防 z-fighting
+  // 口沿软影：口子下方一道暗影，信纸从这条线后面滑出
+  const mouthShadow=new THREE.Mesh(new THREE.PlaneGeometry(w*0.98,0.36),
+    new THREE.MeshBasicMaterial({map:mouthShadowTex,transparent:true,opacity:0.85,depthWrite:false}));
+  mouthShadow.position.set(0,mouthY-0.17,0.113);g.add(mouthShadow);
   // 折盖投影：盖子自由边压在正面上的一道软影，随掀开淡出
   const flapShadow=new THREE.Mesh(new THREE.PlaneGeometry(w*0.99,0.42),
     new THREE.MeshBasicMaterial({map:shadowTex,transparent:true,opacity:0.78,depthWrite:false}));
-  flapShadow.position.set(0.04,mouthY-flapH-0.09,0.104);g.add(flapShadow);
+  flapShadow.position.set(0.04,topY-flapH-0.09,0.113);g.add(flapShadow);
   // 封口折盖（铰链在顶部，向下折压正面；撕开绕铰链掀起翻到背后）
-  const flapPivot=new THREE.Group();flapPivot.position.set(0,mouthY,0.104);g.add(flapPivot);
+  const flapPivot=new THREE.Group();flapPivot.position.set(0,topY,0.125);g.add(flapPivot);
   const flapEdge=new THREE.Mesh(new THREE.ExtrudeGeometry(flapShape(w,flapH),
     {depth:0.034,bevelEnabled:true,bevelThickness:0.01,bevelSize:0.009,bevelSegments:2,curveSegments:20}),
     edgeMat());
@@ -627,8 +649,13 @@ function buildPacket(i,d){
   flap.position.z=0.032;flapPivot.add(flap);
   const flapInnerTex=makeTex(640,Math.round(640*flapH/w),(x,cw,ch)=>{
     redPaper(x,cw,ch,true);
-    x.fillStyle='rgba(214,164,96,.20)';x.fillRect(0,0,cw,ch); // 内衬偏金米色，与外正面区分
-    x.strokeStyle='rgba(227,192,120,.55)';x.lineWidth=3;rr(x,24,16,cw-48,ch-40,16);x.stroke();});
+    x.fillStyle='rgba(214,164,96,.30)';x.fillRect(0,0,cw,ch); // 内衬偏金米色，与外正面区分
+    blotches(x,cw,ch,12,['rgba(60,16,8,A)','rgba(255,220,170,A)'],0.14);
+    x.strokeStyle='rgba(227,192,120,.7)';x.lineWidth=3;rr(x,24,16,cw-48,ch-40,16);x.stroke();
+    x.strokeStyle='rgba(227,192,120,.45)';x.lineWidth=1.5;rr(x,37,28,cw-74,ch-62,11);x.stroke();
+    x.fillStyle='rgba(227,192,120,.34)';
+    for(let ry=0;ry<3;ry++)for(let rx=0;rx<9;rx++){const dx=cw*(0.08+rx*0.105),dy=ch*(0.24+ry*0.27);
+      x.save();x.translate(dx,dy);x.rotate(Math.PI/4);x.fillRect(-5,-5,10,10);x.restore();}});
   const flapInner=new THREE.Mesh(shapeGeo(flapShape(w,flapH)),
     phys({map:flapInnerTex,color:0xe8dcc8,metalness:0,roughness:0.92,envMap:envTex,envMapIntensity:0.3}));
   flapInner.rotation.y=Math.PI;flapInner.position.z=-0.048;flapPivot.add(flapInner);
@@ -656,12 +683,12 @@ function buildPacket(i,d){
   // 封印裂辉光（只亮一拍）
   const glow=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,transparent:true,
     opacity:0,depthWrite:false}));
-  glow.scale.set(sealR*4.4,sealR*4.4,1);glow.position.set(0,mouthY-flapH*0.54,0.26);g.add(glow);
+  glow.scale.set(sealR*4.4,sealR*4.4,1);glow.position.set(0,topY-flapH*0.54,0.28);g.add(glow);
   // 命中面
   const hit=new THREE.Mesh(new THREE.PlaneGeometry(w*1.15,h*1.12),
     new THREE.MeshBasicMaterial({visible:false}));
   hit.position.z=0.3;g.add(hit);
-  const p={g,back,letter,photo,flapPivot,flapShadow,sealY,sealL,sealR:sealRr,glow,hit,w,h,lw,lh,mouthY,flapH,
+  const p={g,back,letter,photo,flapPivot,flapShadow,sealY,sealL,sealR:sealRr,glow,hit,w,h,lw,lh,mouthY,topY,flapH,
     prog:0,disp:0,vel:0,opened:false,anim:null,cracked:false,idx:i};
   hit.userData.packet=p;
   return p;
@@ -711,8 +738,9 @@ function layoutPacket(p,d,time){
   // 撕封口阻力：前段封印受力几乎不动（蓄力），过临界点才释放翻开
   const tear=tearRaw<0.38?tearRaw*0.42:0.16+easeOut((tearRaw-0.38)/0.62)*0.84;
   const strain=disp<0.18?Math.sin(Math.min(tearRaw/0.38,1)*Math.PI):0;
-  const ext=sstep(0.14,1,disp);
-  p.flapPivot.rotation.x=-0.045*(1-tear)-2.88*tear-Math.sin(tear*Math.PI)*0.1; // 静置自由边微翘，撕开掀起翻背
+  const ext=sstep(0.14,0.92,disp);
+  p.flapPivot.rotation.x=-0.045*(1-tear)-3.38*tear-Math.sin(tear*Math.PI)*0.1; // 掀起后向后仰，不挡信纸
+  p.flapPivot.position.z=lerp(0.125,-0.07,sstep(0.25,1,tear)); // 铰链退到信纸路径之后 // 静置自由边微翘，撕开掀起翻背
   if(p.flapShadow)p.flapShadow.material.opacity=0.78*(1-sstep(0,0.55,tear));
   const split=tear*(p.w*0.055);
   p.sealL.position.x=-split;p.sealR.position.x=split;
@@ -724,17 +752,17 @@ function layoutPacket(p,d,time){
   if(tier!=='39.9'){
     // 抽出段：信纸沿红包口跟手上抽（原手感不变）
     let gx=base.x,gy=base.y-1.38*ext,gs=1-0.06*ext;
-    const insideY=p.mouthY-0.22-p.lh/2,outY=p.mouthY+p.lh/2-0.5;
-    const lx=tier==='19.9'?lerp(0,d.mobile?-0.58:-1.04,sstep(0.55,1,disp)):0;
+    const insideY=p.mouthY+0.02-p.lh/2,outY=p.mouthY+p.lh/2-0.35;
+    const lx=0; // 抽出全程信纸居中从口子里滑出，横移只在终态落位段发生
     const ly=lerp(insideY,outY,ext);
     let lwx=gx+lx*gs,lwy=gy+ly*gs,lrot=Math.sin(ext*Math.PI)*-0.022,ls=1;
     let pwx=0,pwy=0,prot=0,phs=1;
-    if(p.photo){
-      const pt=sstep(0.58,0.98,disp);
-      const tx=d.mobile?1.44:2.46,ty=d.mobile?-0.74:0.02;
-      pwx=gx+lerp(0.1,tx,pt)*gs;
-      pwy=gy+(lerp(insideY+0.12,ty,pt)+Math.sin(pt*Math.PI)*0.38)*gs;
-      prot=lerp(0.035,-0.03,pt);
+    if(p.photo){ // 照片在信纸前面、也在包里：晚一拍从同一个口子滑出，落位段才横移
+      const pt=sstep(0.5,0.94,disp),ph=p.photo.userData.ph;
+      const pInY=p.mouthY-0.55-ph/2,pOutY=p.mouthY+ph/2-0.35;
+      pwx=gx+0.42*gs;
+      pwy=gy+lerp(pInY,pOutY,pt)*gs;
+      prot=lerp(0.02,-0.015,pt);
     }
     // 终态落位段（大黄 2026-12-29 判「有部分重叠」修此）：抽满后三件分开摆——
     // 宽屏信纸左、照片中上、红包右下缩小退开，两两不压；手机信纸占主画面、
@@ -756,12 +784,12 @@ function layoutPacket(p,d,time){
     }
     p.g.position.set(gx,gy,0);p.g.rotation.z=0.012*q;
     p.g.scale.set(gs*(1+0.008*strain),gs*(1-0.014*strain),1);
-    p.letter.position.set((lwx-gx)/gs,(lwy-gy)/gs,0.02);
+    p.letter.position.set((lwx-gx)/gs,(lwy-gy)/gs,0.03);
     p.letter.rotation.z=lrot;
     p.letter.scale.set(ls/gs,ls/gs,1);
     if(p.letter.userData.shadow)p.letter.userData.shadow.material.opacity=0.52*sstep(0.25,0.95,disp);
     if(p.photo){
-      p.photo.position.set((pwx-gx)/gs,(pwy-gy)/gs,0);
+      p.photo.position.set((pwx-gx)/gs,(pwy-gy)/gs,0.065);
       p.photo.rotation.z=prot;
       p.photo.scale.set(phs/gs,phs/gs,1);
       if(p.photo.userData.shadow)p.photo.userData.shadow.material.opacity=0.46*sstep(0.58,0.98,disp);
@@ -773,7 +801,7 @@ function layoutPacket(p,d,time){
     p.g.scale.set(1+0.008*strain,1-0.014*strain,1);
     if(p.photo){
       const ph=p.photo.userData.ph;
-      const insideY=p.mouthY-0.22-ph/2,outY=p.mouthY+ph/2-0.44;
+      const insideY=p.mouthY+0.02-ph/2,outY=p.mouthY+ph/2-0.35;
       const localOut={x:0,y:lerp(insideY,outY,ext)};
       // 终态：四照正对成组（手机2×2在上，宽屏2×2在右）
       const tgt=d.mobile
@@ -781,7 +809,7 @@ function layoutPacket(p,d,time){
         :{x:(p.idx%2?2.66:0.62),y:(p.idx<2?1.44:-1.44)};
       const worldOut={x:base.x+localOut.x,y:base.y+localOut.y};
       const wx=lerp(worldOut.x,tgt.x,fq),wy=lerp(worldOut.y,tgt.y,fq);
-      p.photo.position.set(wx-p.g.position.x,wy-p.g.position.y,0);
+      p.photo.position.set(wx-p.g.position.x,wy-p.g.position.y,0.065);
       p.photo.rotation.z=Math.sin(ext*Math.PI)*-0.03*(1-fq); // 终态角度归零正对
       const ps=lerp(1,d.mobile?0.94:1.02,fq);p.photo.scale.set(ps,ps,1);
       if(p.photo.userData.shadow)p.photo.userData.shadow.material.opacity=0.46*Math.max(ext,fq);
