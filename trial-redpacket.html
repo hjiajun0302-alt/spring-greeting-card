@@ -180,7 +180,7 @@ const dprCap=Math.min(devicePixelRatio||1,1.75);
 if(webglOK){renderer.setPixelRatio(dprCap);
   renderer.toneMapping=THREE.NeutralToneMapping;renderer.toneMappingExposure=1.0; // Neutral 保春节红
   renderer.outputColorSpace=THREE.SRGBColorSpace;stage.appendChild(renderer.domElement);}
-const camera=new THREE.PerspectiveCamera(34,1,0.1,100);
+const camera=new THREE.PerspectiveCamera(34,1,8,28); // 近远面收紧：深度精度大幅提升，防近距层 z-fighting 闪烁
 camera.position.set(0,0.55,16.35);camera.lookAt(0,0,0); // 正对微俯
 const scene=new THREE.Scene();
 function buildEnvironment(){ // 手搓暖色 PMREM（麻将 v3 同法）：左上暖窗+正面暖+右侧冷边
@@ -572,7 +572,7 @@ function buildPacket(i,d){
   // 内衬（封口打开后露出的金米色内里）
   const lining=new THREE.Mesh(shapeGeo(roundedRectShape(w*0.94,flapH*0.72,0.08)),
     phys({color:0x9a6a38,bumpMap:paperBump(256,128),bumpScale:1.4,metalness:0,roughness:0.95,envMap:envTex,envMapIntensity:0.15}));
-  lining.position.set(0,mouthY-flapH*0.32,0.012);g.add(lining);
+  lining.position.set(0,mouthY-flapH*0.32,0.02);g.add(lining);
   // 信纸 / 照片卡（在背板与正面之间抽出）
   let letter=null,photo=null;
   const lw=w*0.92,lh=small?h*0.86:h*0.76;
@@ -605,12 +605,13 @@ function buildPacket(i,d){
   frontEdge.position.z=0.034;g.add(frontEdge);
   const frontTex=panelTextures(768,Math.round(768*frontH/w),
     (x,cw,ch,style)=>goldShapes(x,cw,ch,small,style),false);
-  const front=new THREE.Mesh(shapeGeo(roundedRectShape(w,h,0.14)),panelMat(frontTex));
-  front.position.z=0.088;g.add(front);
+  const front=new THREE.Mesh(shapeGeo(roundedRectShape(w,h,0.14)),
+    panelMat(frontTex,{polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));
+  front.position.z=0.096;g.add(front); // 与挤出体前表面(0.086)拉开层距，防 z-fighting
   // 折盖投影：盖子自由边压在正面上的一道软影，随掀开淡出
   const flapShadow=new THREE.Mesh(new THREE.PlaneGeometry(w*0.99,0.42),
     new THREE.MeshBasicMaterial({map:shadowTex,transparent:true,opacity:0.78,depthWrite:false}));
-  flapShadow.position.set(0.04,mouthY-flapH-0.09,0.092);g.add(flapShadow);
+  flapShadow.position.set(0.04,mouthY-flapH-0.09,0.104);g.add(flapShadow);
   // 封口折盖（铰链在顶部，向下折压正面；撕开绕铰链掀起翻到背后）
   const flapPivot=new THREE.Group();flapPivot.position.set(0,mouthY,0.104);g.add(flapPivot);
   const flapEdge=new THREE.Mesh(new THREE.ExtrudeGeometry(flapShape(w,flapH),
@@ -620,8 +621,10 @@ function buildPacket(i,d){
   const flapTex=panelTextures(768,Math.round(768*flapH/w),
     (x,cw,ch,style)=>flapGoldShapes(x,cw,ch,style),true);
   const flap=new THREE.Mesh(shapeGeo(flapShape(w,flapH)),
-    panelMat(flapTex,{color:0xe2cdb4})); // 盖面受光角度不同，整体略暗于正面
-  flap.position.z=0.014;flapPivot.add(flap);
+    panelMat(flapTex,{color:0xe2cdb4,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));
+  // 盖面受光角度不同，整体略暗于正面。z 必须与挤出体前表面(-0.03+0.034+0.01=0.014)
+  // 拉开层距：原先同为 0.014 共面，整机微摆时两层轮流抢深度，盖面一闪一闪（大黄判词根因）
+  flap.position.z=0.032;flapPivot.add(flap);
   const flapInnerTex=makeTex(640,Math.round(640*flapH/w),(x,cw,ch)=>{
     redPaper(x,cw,ch,true);
     x.fillStyle='rgba(214,164,96,.20)';x.fillRect(0,0,cw,ch); // 内衬偏金米色，与外正面区分
@@ -648,7 +651,7 @@ function buildPacket(i,d){
     const m=new THREE.Mesh(geo,sealMat);m.userData.side=side;return m;};
   const sealL=mkHalf(-1),sealRr=mkHalf(1);
   const sealY=-flapH*0.54;
-  sealL.position.set(0,sealY,0.024);sealRr.position.set(0,sealY,0.024);
+  sealL.position.set(0,sealY,0.044);sealRr.position.set(0,sealY,0.044); // 随盖面 z 前移，保持在盖面之前
   flapPivot.add(sealL,sealRr);
   // 封印裂辉光（只亮一拍）
   const glow=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,transparent:true,
@@ -840,8 +843,8 @@ function resize(){
 }
 function rebuildPreserve(){
   const saved=packets.map(p=>({prog:p.prog,opened:p.opened}));
-  const fq=finalQ,ft=finalTarget,st=state;
-  build();
+  const fq=finalQ,ft=finalTarget,st=state,intro=introStart;
+  build();introStart=intro; // 重绘贴图不重播入场升起，避免可见跳闪
   packets.forEach((p,i)=>{if(saved[i]){p.prog=saved[i].prog;p.disp=saved[i].prog;p.opened=saved[i].opened;}});
   finalQ=fq;finalTarget=ft;state=st;
   if(state==='open')document.getElementById('closeBtn').style.display='block';
