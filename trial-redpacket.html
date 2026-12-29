@@ -13,6 +13,7 @@
 <meta name="twitter:description" content="拆开红包，抽出里面的一封信。">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-serif-sc@5.2.5/900.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-serif-sc@5.2.5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-serif-sc@5.2.5/700.css">
 <style>
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
@@ -230,6 +231,13 @@ function edgeWear(x,w,h,style){x.save();x.strokeStyle=style;x.lineWidth=2;
   x.restore();}
 function rr(x,px,py,w,h,r){x.beginPath();x.moveTo(px+r,py);x.arcTo(px+w,py,px+w,py+h,r);
   x.arcTo(px+w,py+h,px,py+h,r);x.arcTo(px,py+h,px,py,r);x.arcTo(px,py,px+w,py,r);x.closePath();}
+/* 逐字等距排版：每字占等宽格、格心对齐、基线统一 middle，只调字距不拉伸字形 */
+function spacedChars(x,str,cx,y,advance){
+  const cs=[...str],x0=cx-advance*(cs.length-1)/2;
+  const pa=x.textAlign,pb=x.textBaseline;x.textAlign='center';x.textBaseline='middle';
+  cs.forEach((ch,i)=>x.fillText(ch,x0+i*advance,y));
+  x.textAlign=pa;x.textBaseline=pb;
+}
 const SERIF='"Noto Serif SC","Songti SC","STSong",serif';
 
 /* 红包纸面：实体红纸照片打底（纤维/斑驳由照片负责）+ 左上光塑造，深红哑光不艳不塑料 */
@@ -292,10 +300,11 @@ function goldShapes(x,w,h,small,style){
     x.lineWidth=3.4;x.beginPath();x.arc(w/2,h*0.44,w*0.235,0,Math.PI*2);x.stroke();
     x.lineWidth=1.4;x.beginPath();x.arc(w/2,h*0.44,w*0.205,0,Math.PI*2);x.stroke();
     x.font='900 '+Math.round(w*0.30)+'px '+SERIF;
-    x.fillText('春',w/2,h*0.445);
-    x.font='900 '+Math.round(w*0.072)+'px '+SERIF;
-    '恭喜发财'.split('').forEach((ch,i)=>x.fillText(ch,w*0.135,h*0.30+i*w*0.105));
-    '万事如意'.split('').forEach((ch,i)=>x.fillText(ch,w*0.865,h*0.30+i*w*0.105));
+    x.fillText('春',w/2,h*0.44); // 与圆心同高，上下左右居中
+    const vFs=Math.round(w*0.072),vStep=vFs*1.5,vY0=h*0.44-vStep*1.5; // 竖排等距、两列同高、与春字组垂直居中对齐
+    x.font='900 '+vFs+'px '+SERIF;
+    '恭喜发财'.split('').forEach((ch,i)=>x.fillText(ch,w*0.135,vY0+i*vStep));
+    '万事如意'.split('').forEach((ch,i)=>x.fillText(ch,w*0.865,vY0+i*vStep));
     x.lineWidth=3;x.beginPath();x.moveTo(w*0.16,h*0.86);
     x.quadraticCurveTo(w*0.30,h*0.74,w*0.44,h*0.70);x.stroke();
     x.lineWidth=2;x.beginPath();x.moveTo(w*0.27,h*0.785);
@@ -303,21 +312,21 @@ function goldShapes(x,w,h,small,style){
     for(const[fx,fy,fr]of[[.20,.825,9],[.30,.755,11],[.405,.705,9],[.36,.66,8],[.255,.80,7]]){
       for(let k=0;k<5;k++){const a=k/5*Math.PI*2;
         x.beginPath();x.arc(w*fx+Math.cos(a)*fr*.72,h*fy+Math.sin(a)*fr*.72,fr*.55,0,Math.PI*2);x.fill();}}
-    x.font='700 '+Math.round(w*0.058)+'px '+SERIF;
-    x.fillText('丁 未 新 春',w/2,h*0.925);
+    const bFs=Math.round(w*0.058);x.font='700 '+bFs+'px '+SERIF;
+    spacedChars(x,'丁未新春',w/2,h*0.925,bFs*1.6);
   }else{
     x.lineWidth=3;x.beginPath();x.arc(w/2,h*0.46,w*0.26,0,Math.PI*2);x.stroke();
     x.font='900 '+Math.round(w*0.34)+'px '+SERIF;
-    x.fillText('春',w/2,h*0.465);
-    x.font='700 '+Math.round(w*0.07)+'px '+SERIF;
-    x.fillText('丁 未 新 春',w/2,h*0.88);
+    x.fillText('春',w/2,h*0.46);
+    const bFs2=Math.round(w*0.07);x.font='700 '+bFs2+'px '+SERIF;
+    spacedChars(x,'丁未新春',w/2,h*0.88,bFs2*1.6);
   }
   x.restore();
 }
 function flapGoldShapes(x,w,h,style){
   x.save();x.strokeStyle=style;
-  x.lineWidth=3;rr(x,24,20,w-48,h-44,16);x.stroke();
-  x.lineWidth=1.5;rr(x,37,32,w-74,h-68,11);x.stroke();x.restore();
+  x.lineWidth=3;rr(x,24,16,w-48,h-40,16);x.stroke();
+  x.lineWidth=1.5;rr(x,37,28,w-74,h-62,11);x.stroke();x.restore();
 }
 const goldGradient=(x,w,h)=>{const gg=x.createLinearGradient(0,0,w,h);
   gg.addColorStop(0,'#e3c078');gg.addColorStop(.34,'#a87c33');gg.addColorStop(.55,'#f0d695');
@@ -327,12 +336,15 @@ const goldGradient=(x,w,h)=>{const gg=x.createLinearGradient(0,0,w,h);
 function panelTextures(wpx,hpx,drawGold,flap){
   const mk=draw=>makeTex(wpx,hpx,draw);
   const map=mk((x,w,h)=>{redPaper(x,w,h,flap);
-    if(flap===false){ // 正面封口折痕（同位暗+亮一对细线）
-      x.fillStyle='rgba(24,3,2,.5)';x.fillRect(0,0,w,5);
-      x.fillStyle='rgba(255,205,160,.3)';x.fillRect(0,5,w,3);}
-    drawGold(x,w,h,goldGradient(x,w,h));
     speckle(x,w,h,2200,.05);fibers(x,w,h,380,.045,true);
-    blotches(x,w,h,14,['rgba(40,5,4,A)','rgba(255,180,110,A)'],0.10);});
+    blotches(x,w,h,14,['rgba(40,5,4,A)','rgba(255,180,110,A)'],0.10);
+    if(flap){ // 折盖面明暗：铰链处折痕暗线+亮线，自由边（画布底）受光亮边+压暗收口
+      const fg=x.createLinearGradient(0,0,0,h);
+      fg.addColorStop(0,'rgba(30,4,3,.34)');fg.addColorStop(.1,'rgba(255,205,160,.10)');
+      fg.addColorStop(.55,'rgba(60,10,8,.10)');fg.addColorStop(.93,'rgba(255,205,160,.14)');
+      fg.addColorStop(1,'rgba(24,3,2,.42)');
+      x.fillStyle=fg;x.fillRect(0,0,w,h);}
+    drawGold(x,w,h,goldGradient(x,w,h));}); // 金纹最后画，磨损不吃笔画粗细
   const bump=mk((x,w,h)=>{x.fillStyle='#8a8a8a';x.fillRect(0,0,w,h);
     if(imgs.paper){x.save();x.globalAlpha=.5;
       try{x.filter='grayscale(1) contrast(1.35)';}catch(e){}
@@ -382,8 +394,12 @@ function letterTexture(wpx,hpx,wide){
     const toFs=(wide?44:48)*k;
     x.font='900 '+toFs+'px '+SERIF;
     x.fillText('给'+TO_NAME+'：',pad,pad+toFs+6*k);
-    x.fillStyle='#9e2b25';x.font='700 '+((wide?25:27)*k)+'px '+SERIF;
-    x.fillText('团 团 圆 圆 · 灯 火 可 亲',pad,pad+toFs+52*k);
+    x.fillStyle='#9e2b25';const subFs=(wide?25:27)*k;
+    x.font='700 '+subFs+'px '+SERIF;
+    {const cs=[...'团团圆圆·灯火可亲'],adv=subFs*1.42;
+     x.textAlign='center';x.textBaseline='middle';
+     cs.forEach((ch,i)=>x.fillText(ch,pad+adv/2+i*adv,pad+toFs+40*k));
+     x.textAlign='left';x.textBaseline='alphabetic';}
     // 祝福正文：首行缩进两字符，行首禁标点。字号吸附到整数栏宽（innerW=cols×fs），
     // 每行正好排满整字数；再逐字两端对齐微调字距，行尾标点悬挂到边距里，
     // 让每行最后一个汉字的右边缘齐平（大黄 2026-12-29 判「字不整齐」修此）
@@ -457,7 +473,7 @@ function photoTexture(img,label,scale){
     x.strokeStyle='rgba(146,108,44,.65)';x.lineWidth=2;x.strokeRect(ix,iy,iw,ih);
     x.fillStyle='#7a5a2e';x.textAlign='center';x.textBaseline='middle';
     x.font='900 44px '+SERIF;
-    x.fillText(label+' 照 片',w/2,h-52);
+    spacedChars(x,label+'照片',w/2,h-52,62);
   });
 }
 const shadowTex=makeTex(256,256,(x,w,h)=>{
@@ -513,10 +529,13 @@ function frontShape(w,h,mouthY){const s=new THREE.Shape(),r=0.14;
   s.moveTo(-w/2+r,-h/2);s.lineTo(w/2-r,-h/2);s.quadraticCurveTo(w/2,-h/2,w/2,-h/2+r);
   s.lineTo(w/2,mouthY);s.quadraticCurveTo(0,mouthY-0.16,-w/2,mouthY);
   s.lineTo(-w/2,-h/2+r);s.quadraticCurveTo(-w/2,-h/2,-w/2+r,-h/2);return s;}
+/* 封口折盖：铰链在红包顶部，盖子向下折压住正面一截（y 从 0 向下到 -h），
+   自由边在下、微弧；撕开时绕顶部铰链向观者掀起翻到背后 */
 function flapShape(w,h){const s=new THREE.Shape(),r=0.14;
-  s.moveTo(-w/2,0);s.quadraticCurveTo(0,-0.16,w/2,0);
-  s.lineTo(w/2,h-r);s.quadraticCurveTo(w/2,h,w/2-r,h);
-  s.lineTo(-w/2+r,h);s.quadraticCurveTo(-w/2,h,-w/2,h-r);s.closePath();return s;}
+  s.moveTo(-w/2,0);s.lineTo(w/2,0);
+  s.lineTo(w/2,-h+r);s.quadraticCurveTo(w/2,-h,w/2-r,-h);
+  s.quadraticCurveTo(0,-h-0.05,-w/2+r,-h);
+  s.quadraticCurveTo(-w/2,-h,-w/2,-h+r);s.closePath();return s;}
 
 const clamp01=v=>Math.max(0,Math.min(1,v));
 const sstep=(a,b,v)=>{const t=clamp01((v-a)/(b-a));return t*t*(3-2*t);};
@@ -536,7 +555,7 @@ function basePos(i,d){
   return{x:-3.45+i*2.3,y:0.15};
 }
 function buildPacket(i,d){
-  const{w,h,small}=d,flapH=h*0.20,mouthY=h/2-flapH;
+  const{w,h,small}=d,flapH=h*0.20,mouthY=h/2;
   const g=new THREE.Group();
   // 两层接触影：近实影 blur≈6px 透明度0.35 / 远柔影 blur≈28px 0.18（光左上→影右下）
   const shFar=new THREE.Mesh(new THREE.PlaneGeometry(w*1.52,h*1.18),
@@ -553,7 +572,7 @@ function buildPacket(i,d){
   // 内衬（封口打开后露出的金米色内里）
   const lining=new THREE.Mesh(shapeGeo(roundedRectShape(w*0.94,flapH*0.72,0.08)),
     phys({color:0x9a6a38,bumpMap:paperBump(256,128),bumpScale:1.4,metalness:0,roughness:0.95,envMap:envTex,envMapIntensity:0.15}));
-  lining.position.set(0,mouthY+flapH*0.2,0.012);g.add(lining);
+  lining.position.set(0,mouthY-flapH*0.32,0.012);g.add(lining);
   // 信纸 / 照片卡（在背板与正面之间抽出）
   let letter=null,photo=null;
   const lw=w*0.92,lh=small?h*0.86:h*0.76;
@@ -579,28 +598,37 @@ function buildPacket(i,d){
   }
   // 正面（封口线以下）：纸+金纹同一张贴图单层渲染（无分离金层=无视差重影），
   // 背后挤出体给纸边厚度
-  const frontH=mouthY+h/2;
-  const frontEdge=new THREE.Mesh(new THREE.ExtrudeGeometry(frontShape(w,h,mouthY),
+  const frontH=h;
+  const frontEdge=new THREE.Mesh(new THREE.ExtrudeGeometry(roundedRectShape(w,h,0.14),
     {depth:0.04,bevelEnabled:true,bevelThickness:0.012,bevelSize:0.01,bevelSegments:2,curveSegments:20}),
     edgeMat());
   frontEdge.position.z=0.034;g.add(frontEdge);
   const frontTex=panelTextures(768,Math.round(768*frontH/w),
     (x,cw,ch,style)=>goldShapes(x,cw,ch,small,style),false);
-  const front=new THREE.Mesh(shapeGeo(frontShape(w,h,mouthY)),panelMat(frontTex));
+  const front=new THREE.Mesh(shapeGeo(roundedRectShape(w,h,0.14)),panelMat(frontTex));
   front.position.z=0.088;g.add(front);
-  // 封口盖（铰链在封口线，撕开向后翻）+ 内衬面 + 烫金边
-  const flapPivot=new THREE.Group();flapPivot.position.set(0,mouthY,0.068);g.add(flapPivot);
+  // 折盖投影：盖子自由边压在正面上的一道软影，随掀开淡出
+  const flapShadow=new THREE.Mesh(new THREE.PlaneGeometry(w*0.99,0.42),
+    new THREE.MeshBasicMaterial({map:shadowTex,transparent:true,opacity:0.78,depthWrite:false}));
+  flapShadow.position.set(0.04,mouthY-flapH-0.09,0.092);g.add(flapShadow);
+  // 封口折盖（铰链在顶部，向下折压正面；撕开绕铰链掀起翻到背后）
+  const flapPivot=new THREE.Group();flapPivot.position.set(0,mouthY,0.104);g.add(flapPivot);
   const flapEdge=new THREE.Mesh(new THREE.ExtrudeGeometry(flapShape(w,flapH),
     {depth:0.034,bevelEnabled:true,bevelThickness:0.01,bevelSize:0.009,bevelSegments:2,curveSegments:20}),
     edgeMat());
-  flapEdge.position.z=-0.022;flapPivot.add(flapEdge);
+  flapEdge.position.z=-0.03;flapPivot.add(flapEdge);
   const flapTex=panelTextures(768,Math.round(768*flapH/w),
     (x,cw,ch,style)=>flapGoldShapes(x,cw,ch,style),true);
-  const flap=new THREE.Mesh(shapeGeo(flapShape(w,flapH)),panelMat(flapTex));
-  flap.position.z=0.024;flapPivot.add(flap);
+  const flap=new THREE.Mesh(shapeGeo(flapShape(w,flapH)),
+    panelMat(flapTex,{color:0xe2cdb4})); // 盖面受光角度不同，整体略暗于正面
+  flap.position.z=0.014;flapPivot.add(flap);
+  const flapInnerTex=makeTex(640,Math.round(640*flapH/w),(x,cw,ch)=>{
+    redPaper(x,cw,ch,true);
+    x.fillStyle='rgba(214,164,96,.20)';x.fillRect(0,0,cw,ch); // 内衬偏金米色，与外正面区分
+    x.strokeStyle='rgba(227,192,120,.55)';x.lineWidth=3;rr(x,24,16,cw-48,ch-40,16);x.stroke();});
   const flapInner=new THREE.Mesh(shapeGeo(flapShape(w,flapH)),
-    phys({color:0x7e241a,metalness:0,roughness:0.92,envMap:envTex,envMapIntensity:0.3}));
-  flapInner.rotation.y=Math.PI;flapInner.position.z=-0.034;flapPivot.add(flapInner);
+    phys({map:flapInnerTex,color:0xe8dcc8,metalness:0,roughness:0.92,envMap:envTex,envMapIntensity:0.3}));
+  flapInner.rotation.y=Math.PI;flapInner.position.z=-0.048;flapPivot.add(flapInner);
   // 封印：金红圆章，裂成两半
   const sealTex=makeTex(256,256,(x,cw,ch)=>{
     const grd=x.createRadialGradient(cw*0.38,ch*0.34,10,cw/2,ch/2,cw/2);
@@ -619,17 +647,18 @@ function buildPacket(i,d){
     for(let k=0;k<uv.count;k++)uv.setXY(k,pos.getX(k)/(sealR*2)+0.5,pos.getY(k)/(sealR*2)+0.5);
     const m=new THREE.Mesh(geo,sealMat);m.userData.side=side;return m;};
   const sealL=mkHalf(-1),sealRr=mkHalf(1);
-  sealL.position.set(0,flapH*0.42,0.032);sealRr.position.set(0,flapH*0.42,0.032);
+  const sealY=-flapH*0.54;
+  sealL.position.set(0,sealY,0.024);sealRr.position.set(0,sealY,0.024);
   flapPivot.add(sealL,sealRr);
   // 封印裂辉光（只亮一拍）
   const glow=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,transparent:true,
     opacity:0,depthWrite:false}));
-  glow.scale.set(sealR*4.4,sealR*4.4,1);glow.position.set(0,mouthY+flapH*0.42,0.22);g.add(glow);
+  glow.scale.set(sealR*4.4,sealR*4.4,1);glow.position.set(0,mouthY-flapH*0.54,0.26);g.add(glow);
   // 命中面
   const hit=new THREE.Mesh(new THREE.PlaneGeometry(w*1.15,h*1.12),
     new THREE.MeshBasicMaterial({visible:false}));
   hit.position.z=0.3;g.add(hit);
-  const p={g,back,letter,photo,flapPivot,sealL,sealR:sealRr,glow,hit,w,h,lw,lh,mouthY,flapH,
+  const p={g,back,letter,photo,flapPivot,flapShadow,sealY,sealL,sealR:sealRr,glow,hit,w,h,lw,lh,mouthY,flapH,
     prog:0,disp:0,vel:0,opened:false,anim:null,cracked:false,idx:i};
   hit.userData.packet=p;
   return p;
@@ -680,11 +709,12 @@ function layoutPacket(p,d,time){
   const tear=tearRaw<0.38?tearRaw*0.42:0.16+easeOut((tearRaw-0.38)/0.62)*0.84;
   const strain=disp<0.18?Math.sin(Math.min(tearRaw/0.38,1)*Math.PI):0;
   const ext=sstep(0.14,1,disp);
-  p.flapPivot.rotation.x=-2.88*tear-Math.sin(tear*Math.PI)*0.1;
+  p.flapPivot.rotation.x=-0.045*(1-tear)-2.88*tear-Math.sin(tear*Math.PI)*0.1; // 静置自由边微翘，撕开掀起翻背
+  if(p.flapShadow)p.flapShadow.material.opacity=0.78*(1-sstep(0,0.55,tear));
   const split=tear*(p.w*0.055);
   p.sealL.position.x=-split;p.sealR.position.x=split;
   p.sealL.rotation.z=0.4*tear;p.sealR.rotation.z=-0.4*tear;
-  p.sealL.position.y=p.flapH*0.42-0.07*tear;p.sealR.position.y=p.flapH*0.42-0.07*tear;
+  p.sealL.position.y=p.sealY-0.07*tear;p.sealR.position.y=p.sealY-0.07*tear;
   if(tear>0.45&&!p.cracked){p.cracked=true;glowPulse=1;sfx('crack');buzz(12);}
   if(disp<0.05)p.cracked=false;
   p.glow.material.opacity=glowPulse*0.85;
@@ -1088,7 +1118,7 @@ window.__probe=()=>({state,tier,mode:MODE,elder:ELDER,
   guide:document.getElementById('guide').classList.contains('show'),
   priceInDOM:/9\.9|19\.9|39\.9/.test(document.getElementById('buyerBar').innerHTML),
   barVisible:getComputedStyle(document.querySelector('.bar')).display!=='none',
-  zoomOpen,zoomKind,hint:hint.textContent});
+  zoomOpen,zoomKind,hint:hint.textContent,fontsCheck:document.fonts?document.fonts.check('700 40px "Noto Serif SC"','团'):null});
 
 /* ---------- 启动：每次打开从红包开始（不记二次打开） ---------- */
 function loadImgs(){
@@ -1097,11 +1127,25 @@ function loadImgs(){
     const im=new Image();im.onload=()=>{imgs[k]=im;res();};im.onerror=()=>res();
     im.src=window.__IMGS[k];})));
 }
-Promise.race([Promise.all([loadImgs(),
-    document.fonts?document.fonts.ready:Promise.resolve()]),
-  new Promise(r=>setTimeout(r,2500))]).then(()=>{
-  resize();build();requestAnimationFrame(loop);
+computeText();
+/* 字体必须先把全部用字在 400/700/900 三个字重都加载完再绘贴图：
+   只等 document.fonts.ready 时画布字形子集未到，未加载字回退系统宋体，
+   造成粗细混排（大黄 2026-12-29 判字粗细不一样根因） */
+function loadFonts(){
+  if(!document.fonts||!document.fonts.load)return Promise.resolve(false);
+  const all=[...new Set((Object.values(TEXTS).join('')+CUSTOM_TEXT+TO_NAME+FROM_NAME+
+    '给团圆灯火可亲新春大吉孩子敬上福春恭喜发财万事如意丁未封搪胶黏土拼豆油画照片，。、；：！？·—'))].join('');
+  return Promise.all([400,700,900].map(w=>
+    document.fonts.load(w+' 40px "Noto Serif SC"',all))).then(()=>true).catch(()=>false);
+}
+let fontsApplied=false,builtOnce=false;
+const fontsPromise=loadFonts();
+Promise.race([Promise.all([loadImgs(),fontsPromise.then(()=>{fontsApplied=true;})]),
+  new Promise(r=>setTimeout(r,3500))]).then(()=>{
+  resize();build();builtOnce=true;requestAnimationFrame(loop);
   document.getElementById('poster').classList.add('gone');
+  if(!fontsApplied)fontsPromise.then(()=>{ // 字体晚到：重绘贴图，保证粗细最终统一
+    if(!fontsApplied){fontsApplied=true;if(builtOnce)rebuildPreserve();}});
 });
 </script>
 </body>
