@@ -65,10 +65,17 @@ body{overflow:hidden;font-family:"Noto Serif SC","Songti SC","STSong",serif;colo
 /* 锅 */
 #pot{position:absolute;left:50%;top:46%;width:min(96%,600px);aspect-ratio:1;border-radius:50%;z-index:4;
  transform:translate(-50%,-50%) scale(.86);opacity:0;pointer-events:none;transition:opacity .55s,transform .7s cubic-bezier(.2,.8,.3,1);
- background:var(--tex-pot) center/cover #4a3826;
- box-shadow:0 30px 60px rgba(40,22,4,.6),inset 0 0 0 10px rgba(38,26,16,.55),inset 0 0 70px rgba(30,18,6,.65),inset 0 0 0 13px rgba(214,178,124,.35)}
+ background:
+  radial-gradient(circle at 30% 26%,rgba(255,255,250,.85) 0 3%,transparent 7%),
+  radial-gradient(circle at 68% 20%,rgba(255,255,250,.7) 0 2.4%,transparent 6%),
+  radial-gradient(circle at 80% 62%,rgba(255,255,250,.75) 0 3.4%,transparent 8%),
+  radial-gradient(circle at 18% 70%,rgba(255,255,250,.65) 0 2.6%,transparent 6.5%),
+  radial-gradient(circle at 52% 84%,rgba(255,255,250,.6) 0 2.2%,transparent 5.5%),
+  radial-gradient(circle at 44% 40%,rgba(255,252,240,.5) 0 5%,transparent 12%),
+  radial-gradient(50% 50% at 50% 46%,#efe0c2 0,#ddc69c 52%,#bfa276 78%,#8f7148 92%,#5e472a 100%);
+ box-shadow:0 30px 60px rgba(40,22,4,.6),inset 0 0 0 9px rgba(74,56,34,.85),inset 0 0 0 13px rgba(226,196,146,.8),inset 0 18px 34px rgba(120,92,52,.45),inset 0 -22px 40px rgba(96,72,40,.5)}
 #pot.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
-#potDumpling{filter:sepia(.14) saturate(1.08) drop-shadow(0 14px 12px rgba(40,24,6,.4));left:50%;top:52%;width:min(62%,400px);transform:translate(-50%,-38%) scale(.94);opacity:0;transition:opacity .4s}
+#potDumpling{filter:sepia(.10) saturate(1.02) brightness(1.03) drop-shadow(0 8px 10px rgba(90,70,40,.35));left:50%;top:52%;width:min(62%,400px);transform:translate(-50%,-38%) scale(.94);opacity:0;transition:opacity .4s}
 #potDumpling.show{opacity:1}
 #potDumpling.sink{animation:sinkFloat 3s ease-in-out forwards}
 @keyframes sinkFloat{
@@ -77,13 +84,15 @@ body{overflow:hidden;font-family:"Noto Serif SC","Songti SC","STSong",serif;colo
  62%{transform:translate(-50%,-56%) scale(1.02) rotate(-1.5deg);filter:sepia(.16) saturate(1.1) brightness(1.06) drop-shadow(0 16px 14px rgba(40,24,6,.35))}
  82%{transform:translate(-50%,-52%) scale(1.01) rotate(1deg)}
  100%{transform:translate(-50%,-55%) scale(1.02) rotate(0deg);filter:sepia(.16) saturate(1.1) brightness(1.07) drop-shadow(0 16px 14px rgba(40,24,6,.35))}}
+#waterline{position:absolute;left:50%;top:63%;width:min(72%,460px);aspect-ratio:3.4;z-index:6;pointer-events:none;border-radius:50%;opacity:0;transition:opacity .6s;transform:translate(-50%,-50%);background:radial-gradient(50% 50% at 50% 42%,rgba(250,244,226,.30),rgba(240,228,198,.16) 58%,transparent 78%);backdrop-filter:blur(1.5px)}
+#pot.show ~ #waterline{opacity:1}
 .bubble{position:absolute;border-radius:50%;z-index:6;pointer-events:none;
  background:radial-gradient(circle at 34% 30%,rgba(255,255,255,.55),rgba(255,244,220,.14) 55%,rgba(255,244,220,0) 72%);
  animation:bub 1.5s ease-in infinite}
 @keyframes bub{0%{transform:translateY(8px) scale(.6);opacity:0}35%{opacity:.9}100%{transform:translateY(-30px) scale(1.25);opacity:0}}
 /* 蒸汽：柔和大团羽化 */
 .steam{position:absolute;z-index:7;pointer-events:none;border-radius:50%;filter:blur(10px);
- background:radial-gradient(ellipse at center,rgba(255,250,238,.72),rgba(255,250,238,0) 68%);opacity:0}
+ background:radial-gradient(ellipse at center,rgba(255,250,238,.42),rgba(255,250,238,0) 68%);opacity:0}
 .steam.go{animation:steamUp 3.2s ease-out infinite}
 @keyframes steamUp{0%{transform:translateY(24px) scale(.75);opacity:0}28%{opacity:.85}100%{transform:translateY(-120px) translateX(14px) scale(1.5);opacity:0}}
 /* 终态：盘 + 信纸 */
@@ -196,6 +205,7 @@ body.buyer #buyerBar{display:flex}
   </svg>
   <img class="dumpling" id="heroDumpling" alt="包好的饺子">
   <div id="pot"></div>
+  <div id="waterline"></div>
   <img class="dumpling" id="potDumpling" alt="锅里的饺子">
   <div id="fx"></div>
   <div id="final">
@@ -372,7 +382,7 @@ function spawnSteam(leftPct,topPct,n){
  const fx=$('fx');
  for(let i=0;i<n;i++){
   const s=document.createElement('div');s.className='steam go';
-  const w=110+Math.random()*90;
+  const w=58+Math.random()*46;
   s.style.cssText=`left:calc(${leftPct}% + ${(i-(n-1)/2)*54}px);top:${topPct}%;width:${w}px;height:${w*0.72}px;animation-delay:${(i*0.55).toFixed(2)}s`;
   fx.appendChild(s);
  }
@@ -381,7 +391,7 @@ function spawnBubbles(){
  const fx=$('fx');
  for(let i=0;i<18;i++){
   const b=document.createElement('div');b.className='bubble';
-  const s=8+Math.random()*26,a=Math.random()*Math.PI*2,r=18+Math.random()*30;
+  const s=5+Math.random()*15,a=Math.random()*Math.PI*2,r=10+Math.random()*24;
   b.style.cssText=`left:${50+Math.cos(a)*r}%;top:${50+Math.sin(a)*r*0.9}%;width:${s}px;height:${s}px;animation-delay:${(Math.random()*1.4).toFixed(2)}s;animation-duration:${(1.1+Math.random()).toFixed(2)}s`;
   fx.appendChild(b);
  }
