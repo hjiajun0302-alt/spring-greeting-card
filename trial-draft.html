@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>草稿恢复试版 · idb-keyval</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:#f6f1e7;color:#2b2118;padding:20px 16px 40px}
+.wrap{max-width:460px;margin:0 auto}h1{font-size:20px;margin:4px 0 6px}.sub{font-size:13px;color:#7a6a58;line-height:1.6;margin-bottom:16px}
+.card{background:#fffdf8;border:1px solid #e7dcc8;border-radius:16px;padding:16px;box-shadow:0 6px 24px rgba(90,60,20,.08)}
+label{display:block;font-size:13px;color:#7a6a58;margin:12px 0 6px}label:first-child{margin-top:0}
+input[type=text],textarea{width:100%;border:1px solid #ddd0b8;border-radius:10px;padding:11px 12px;font-size:16px;background:#fff;color:#2b2118}
+textarea{min-height:84px;resize:vertical}
+#photoBox{margin-top:6px;border:1.5px dashed #cbb98f;border-radius:12px;min-height:150px;display:flex;align-items:center;justify-content:center;color:#9a8563;font-size:14px;overflow:hidden;background:#fbf7ee;cursor:pointer;text-align:center;padding:10px}
+#photoBox img{max-width:100%;max-height:280px;display:block;border-radius:8px}
+#status{font-size:13px;margin:14px 2px 0;min-height:20px;color:#5c7a3a}
+#status.warn{color:#b3541e}
+.row{display:flex;gap:10px;margin-top:14px}
+button{flex:1;border:0;border-radius:12px;padding:13px;font-size:15px;cursor:pointer}
+#clearBtn{background:#f3e3d3;color:#8a4b1d}
+#reloadBtn{background:#8a2f23;color:#fff}
+.note{font-size:12px;color:#9a8563;line-height:1.7;margin-top:16px}
+</style></head><body><div class="wrap">
+<h1>草稿恢复试版</h1>
+<div class="sub">模拟 9.9 自助填写：填名字、写祝福、传一张照片。填完直接关掉页面再重开，看草稿还在不在。内容只存在你这台手机里。</div>
+<div class="card">
+<label>收礼人名字</label>
+<input id="name" type="text" placeholder="比如：妈妈" autocomplete="off">
+<label>祝福语</label>
+<textarea id="blessing" placeholder="写一句想对他说的话"></textarea>
+<label>照片（点下面选一张）</label>
+<div id="photoBox">点这里选照片</div>
+<input id="file" type="file" accept="image/*" hidden>
+<div id="status">正在读取草稿…</div>
+<div class="row">
+<button id="clearBtn" type="button">一键清除草稿</button>
+<button id="reloadBtn" type="button">模拟关掉重开</button>
+</div>
+</div>
+<div class="note">试法：①填字+选照片，等状态变成「草稿已保存」；②点「模拟关掉重开」，或真把页面关掉再打开链接；③名字、祝福、照片都回来算过；④点「一键清除」后重开，应是空白。<br>说明：这是本机草稿，不是云备份——换手机、清缓存、无痕模式就没有了。</div>
+</div>
+<script>/* idb-keyval 6.3.0 UMD, Apache-2.0, jakearchibald/idb-keyval */
+function _slicedToArray(n,t){return _arrayWithHoles(n)||_iterableToArrayLimit(n,t)||_unsupportedIterableToArray(n,t)||_nonIterableRest()}function _nonIterableRest(){throw new TypeError("Invalid attempt to destructure non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method.")}function _unsupportedIterableToArray(n,t){if(n){if("string"==typeof n)return _arrayLikeToArray(n,t);var r={}.toString.call(n).slice(8,-1);return"Object"===r&&n.constructor&&(r=n.constructor.name),"Map"===r||"Set"===r?Array.from(n):"Arguments"===r||/^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(r)?_arrayLikeToArray(n,t):void 0}}function _arrayLikeToArray(n,t){(null==t||t>n.length)&&(t=n.length);for(var r=0,e=Array(t);r<t;r++)e[r]=n[r];return e}function _iterableToArrayLimit(n,t){var r=null==n?null:"undefined"!=typeof Symbol&&n[Symbol.iterator]||n["@@iterator"];if(null!=r){var e,o,u,i,a=[],c=!0,l=!1;try{if(u=(r=r.call(n)).next,0===t){if(Object(r)!==r)return;c=!1}else for(;!(c=(e=u.call(r)).done)&&(a.push(e.value),a.length!==t);c=!0);}catch(n){l=!0,o=n}finally{try{if(!c&&null!=r.return&&(i=r.return(),Object(i)!==i))return}finally{if(l)throw o}}return a}}function _arrayWithHoles(n){if(Array.isArray(n))return n}function _typeof(n){return _typeof="function"==typeof Symbol&&"symbol"==typeof Symbol.iterator?function(n){return typeof n}:function(n){return n&&"function"==typeof Symbol&&n.constructor===Symbol&&n!==Symbol.prototype?"symbol":typeof n},_typeof(n)}!function(n,t){"object"===("undefined"==typeof exports?"undefined":_typeof(exports))&&"undefined"!=typeof module?t(exports):"function"==typeof define&&define.amd?define(["exports"],t):t((n="undefined"!=typeof globalThis?globalThis:n||self).idbKeyval={})}(this,(function(n){"use strict";function t(n){return new Promise((function(t,r){n.oncomplete=n.onsuccess=function(){return t(n.result)},n.onabort=n.onerror=function(){return r(n.error)}}))}function r(n,r){var e;return function(o,u){return function(){if(e)return e;var o=indexedDB.open(n);return o.onupgradeneeded=function(){return o.result.createObjectStore(r)},(e=t(o)).then((function(n){n.onclose=function(){return e=void 0}}),(function(){e=void 0})),e}().then((function(n){return u(n.transaction(r,o).objectStore(r))}))}}var e;function o(){return e||(e=r("keyval-store","keyval")),e}function u(n,r){return n.openCursor().onsuccess=function(){this.result&&(r(this.result),this.result.continue())},t(n.transaction)}n.clear=function(){return(arguments.length>0&&void 0!==arguments[0]?arguments[0]:o())("readwrite",(function(n){return n.clear(),t(n.transaction)}))},n.createStore=r,n.del=function(n){return(arguments.length>1&&void 0!==arguments[1]?arguments[1]:o())("readwrite",(function(r){return r.delete(n),t(r.transaction)}))},n.delMany=function(n){return(arguments.length>1&&void 0!==arguments[1]?arguments[1]:o())("readwrite",(function(r){return n.forEach((function(n){return r.delete(n)})),t(r.transaction)}))},n.entries=function(){return(arguments.length>0&&void 0!==arguments[0]?arguments[0]:o())("readonly",(function(n){if(n.getAll&&n.getAllKeys)return Promise.all([t(n.getAllKeys()),t(n.getAll())]).then((function(n){var t=_slicedToArray(n,2),r=t[0],e=t[1];return r.map((function(n,t){return[n,e[t]]}))}));var r=[];return u(n,(function(n){return r.push([n.key,n.value])})).then((function(){return r}))}))},n.get=function(n){return(arguments.length>1&&void 0!==arguments[1]?arguments[1]:o())("readonly",(function(r){return t(r.get(n))}))},n.getMany=function(n){return(arguments.length>1&&void 0!==arguments[1]?arguments[1]:o())("readonly",(function(r){return Promise.all(n.map((function(n){return t(r.get(n))})))}))},n.keys=function(){return(arguments.length>0&&void 0!==arguments[0]?arguments[0]:o())("readonly",(function(n){if(n.getAllKeys)return t(n.getAllKeys());var r=[];return u(n,(function(n){return r.push(n.key)})).then((function(){return r}))}))},n.promisifyRequest=t,n.set=function(n,r){return(arguments.length>2&&void 0!==arguments[2]?arguments[2]:o())("readwrite",(function(e){return e.put(r,n),t(e.transaction)}))},n.setMany=function(n){return(arguments.length>1&&void 0!==arguments[1]?arguments[1]:o())("readwrite",(function(r){return n.forEach((function(n){return r.put(n[1],n[0])})),t(r.transaction)}))},n.update=function(n,r){return(arguments.length>2&&void 0!==arguments[2]?arguments[2]:o())("readwrite",(function(e){return new Promise((function(o,u){var i=e.get(n);i.onsuccess=function(){try{e.put(r(i.result),n),o(t(e.transaction))}catch(n){u(n)}},i.onerror=function(){return u(i.error)}}))}))},n.values=function(){return(arguments.length>0&&void 0!==arguments[0]?arguments[0]:o())("readonly",(function(n){if(n.getAll)return t(n.getAll());var r=[];return u(n,(function(n){return r.push(n.value)})).then((function(){return r}))}))}}));
+</script>
+<script>
+const KEY='draft-v1';
+const $=id=>document.getElementById(id);
+const nameEl=$('name'), blessEl=$('blessing'), box=$('photoBox'), fileEl=$('file'), statusEl=$('status');
+let photoBlob=null, saveTimer=null, restored=false;
+function setStatus(t,warn){statusEl.textContent=t;statusEl.className=warn?'warn':'';}
+function showPhoto(){
+  box.innerHTML='';
+  if(photoBlob){const img=document.createElement('img');img.src=URL.createObjectURL(photoBlob);img.alt='已选照片';box.appendChild(img);}
+  else box.textContent='点这里选照片';
+}
+async function save(){
+  try{
+    await idbKeyval.set(KEY,{v:1,name:nameEl.value,blessing:blessEl.value,photo:photoBlob,savedAt:Date.now()});
+    const t=new Date().toLocaleTimeString('zh-CN',{hour12:false});
+    setStatus('草稿已保存到本机 · '+t+'（关掉页面重开还在）');
+  }catch(e){setStatus('保存失败：'+(e&&e.message||e),true);}
+}
+function queueSave(){setStatus('正在保存…');clearTimeout(saveTimer);saveTimer=setTimeout(save,400);}
+nameEl.addEventListener('input',queueSave);
+blessEl.addEventListener('input',queueSave);
+box.addEventListener('click',()=>fileEl.click());
+fileEl.addEventListener('change',()=>{
+  const f=fileEl.files&&fileEl.files[0]; if(!f)return;
+  photoBlob=f; showPhoto(); queueSave();
+});
+$('clearBtn').addEventListener('click',async()=>{
+  try{await idbKeyval.del(KEY);}catch(e){}
+  nameEl.value='';blessEl.value='';photoBlob=null;fileEl.value='';showPhoto();
+  setStatus('草稿已清除。重开页面应是空白。');
+});
+$('reloadBtn').addEventListener('click',()=>location.reload());
+(async()=>{
+  try{
+    const d=await idbKeyval.get(KEY);
+    if(d&&(d.name||d.blessing||d.photo)){
+      nameEl.value=d.name||'';blessEl.value=d.blessing||'';photoBlob=d.photo||null;showPhoto();restored=true;
+      setStatus('已恢复上次草稿 ✓ 名字、祝福、照片都在');
+    }else setStatus('没有草稿，填点东西试试，填完会自动保存。');
+  }catch(e){setStatus('读取草稿失败：'+(e&&e.message||e),true);}
+  document.body.dataset.ready='1';
+  document.body.dataset.restored=restored?'1':'0';
+})();
+</script></body></html>
