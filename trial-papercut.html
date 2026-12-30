@@ -139,7 +139,7 @@ body.buyer #buyerBar{display:block}
 #zoomBody .zpage .sign{margin-top:18px;text-align:right;font-weight:700;font-size:16px;line-height:1.7}
 </style>
 </head>
-<body>
+<body><!-- back-to-choose --><a id="backChoose" href="choose.html?t=b" style="display:none;position:fixed;top:calc(12px + env(safe-area-inset-top));left:12px;z-index:99999;padding:7px 13px;border-radius:999px;background:rgba(20,12,8,.55);color:#ffe9c9;font:13px/1.4 system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;text-decoration:none;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid rgba(255,233,201,.35);box-shadow:0 2px 10px rgba(0,0,0,.25)">← 返回选择</a><script>(function(){var p=new URLSearchParams(location.search);if(p.get('from')==='choose'||p.get('buy')==='1'){var t=p.get('t');if(!t||'abc'.indexOf(t)<0)t='b';var a=document.getElementById('backChoose');a.href='choose.html?t='+t;a.style.display='block';}})();</script>
 <div id="bgTable"></div><div id="bgWall"></div>
 <div id="stage">
  <div id="windowScene"><div id="window3d">
