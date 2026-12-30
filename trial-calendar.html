@@ -386,5 +386,11 @@ window.__setProg=p=>{if(!tearing)startTear();setProg(p);};
 renderStack();
 
 </script>
+
+<style>#lightSweep{position:fixed;inset:-20% -60%;z-index:60;pointer-events:none;background:linear-gradient(105deg,transparent 42%,rgba(255,236,190,.28) 50%,transparent 58%);transform:translateX(-70%);opacity:0}
+#lightSweep.go{opacity:1;transition:transform 1.6s ease,opacity .3s;transform:translateX(70%)}</style>
+<script>(function(){var d=document.createElement('div');d.id='lightSweep';document.body.appendChild(d);var done=false;
+function check(){if(done)return;var t=document.body.innerText||'';if(t.indexOf('点信或照片放大')>-1||t.indexOf('点祝福或照片放大')>-1){done=true;setTimeout(function(){d.classList.add('go');setTimeout(function(){d.remove()},2000)},350)}}
+new MutationObserver(check).observe(document.body,{childList:true,subtree:true,characterData:true});setInterval(check,800);})();</script>
 </body>
 </html>
