@@ -41,7 +41,7 @@ body.atWindow #paperWrap{opacity:0;pointer-events:none}
 #guideSvg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .scrap{position:absolute;z-index:9;pointer-events:none;background:var(--tex-red) center/cover #a51f16;box-shadow:0 2px 4px rgba(20,8,1,.4)}
 /* 剪刀 */
-#scissors{position:absolute;z-index:12;width:92px;height:92px;pointer-events:none;filter:drop-shadow(3px 6px 7px rgba(15,6,1,.55));transition:opacity .4s}
+#scissors{position:absolute;z-index:12;width:92px;height:92px;pointer-events:none;filter:drop-shadow(1px 2px 2px rgba(15,6,1,.5));transition:opacity .4s}
 #scissors .blade{transform-origin:46px 46px}
 /* ---------- 展开的窗花（两半，左半翻开带微卷） ---------- */
 #fullCut{position:absolute;inset:0;display:none}
@@ -251,8 +251,8 @@ function buildGuide(){
  $('guideSvg').innerHTML=`${motifs}
   <path d="${GUIDE_D}" fill="none" stroke="rgba(255,238,205,.85)" stroke-width="2.4" stroke-dasharray="7 6" stroke-linecap="round"/>
   ${notches}
-  <path id="cutLine" d="${GUIDE_D}" fill="none" stroke="#4d0a04" stroke-width="3.4" stroke-linecap="round"/>
-  <path id="cutRim" d="${GUIDE_D}" fill="none" stroke="rgba(255,220,180,.75)" stroke-width="1.1" stroke-linecap="round" transform="translate(1.6 1.6)"/>`;
+  <path id="cutLine" d="${GUIDE_D}" fill="none" stroke="#3d0702" stroke-width="5.2" stroke-linecap="round"/>
+  <path id="cutRim" d="${GUIDE_D}" fill="none" stroke="rgba(255,224,190,.9)" stroke-width="1.8" stroke-linecap="round" transform="translate(2.6 2.6)"/>`;
  const cl=$('cutLine'),cr=$('cutRim'),len=cl.getTotalLength();
  [cl,cr].forEach(p=>{p.style.strokeDasharray=len;p.style.strokeDashoffset=len;});
  return len;
@@ -265,9 +265,10 @@ function placeScissors(p){
  const r=foldPaper.getBoundingClientRect();
  const x=r.left+pt.x/200*r.width,y=r.top+pt.y/400*r.height;
  const ang=Math.atan2((pt2.y-pt.y)/400*r.height,(pt2.x-pt.x)/200*r.width)*180/Math.PI;
- scissors.style.left=(x-46)+'px';scissors.style.top=(y-46)+'px';
- scissors.style.transform=`rotate(${(ang-18).toFixed(1)}deg)`;
- const open=14+Math.abs(Math.sin(p*46))*20;
+ const rad=ang*Math.PI/180,back=20; /* 枢轴退后，刀尖正咬在剪口上、刃身压进纸面 */
+ scissors.style.left=(x-Math.cos(rad)*back-46)+'px';scissors.style.top=(y-Math.sin(rad)*back-46)+'px';
+ scissors.style.transform=`rotate(${ang.toFixed(1)}deg) scale(.94)`;
+ const open=7+Math.abs(Math.sin(p*46))*11;
  $('bladeA').style.transform=`rotate(${-open}deg)`;
  $('bladeB').style.transform=`rotate(${open*.55}deg)`;
 }
@@ -275,7 +276,7 @@ function spawnScrap(){
  const r=scissors.getBoundingClientRect();
  const s=document.createElement('div');s.className='scrap';
  const w=7+Math.random()*11;s.style.width=w+'px';s.style.height=(w*.62)+'px';
- s.style.left=(r.left+r.width*.62)+'px';s.style.top=(r.top+r.height*.4)+'px';
+ s.style.left=(r.left+r.width*.5)+'px';s.style.top=(r.top+r.height*.5)+'px';
  s.style.borderRadius=Math.random()>.5?'50% 4px 50% 4px':'3px 9px 3px 9px';
  stage.appendChild(s);
  const dx=(Math.random()-.5)*90,dy=120+Math.random()*150,rot=(Math.random()-.5)*420;
