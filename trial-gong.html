@@ -547,7 +547,7 @@ try {
   const softGL = /swiftshader|llvmpipe|software/i.test(rendererName);
   renderer.setPixelRatio(softGL ? 0.62 : Math.min(devicePixelRatio, 1.75));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.32;
+  renderer.toneMappingExposure = 1.45;
   host.appendChild(renderer.domElement);
 
   const scene = new THREE.Scene();
@@ -607,14 +607,24 @@ try {
   geo.setIndex(idx);
   geo.computeVertexNormals();
 
-  const tex = new THREE.TextureLoader().load(window.__TEX_COPPER);
+  const tex = new THREE.TextureLoader().load(window.__TEX_COPPER, t => {
+    /* 锤纹贴图本身坑洼太密：载入后模糊提亮，锣面变干净均匀的铜光 */
+    const img = t.image, c = document.createElement('canvas');
+    c.width = img.width; c.height = img.height;
+    const g = c.getContext('2d');
+    g.filter = 'blur(7px) brightness(1.38) saturate(0.82) contrast(0.82)';
+    g.drawImage(img, -8, -8, img.width + 16, img.height + 16);
+    const ct = new THREE.CanvasTexture(c);
+    ct.colorSpace = THREE.SRGBColorSpace; ct.anisotropy = 8;
+    mat.map = ct; mat.bumpMap = ct; mat.emissiveMap = ct; mat.needsUpdate = true;
+  });
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = 8;
   const mat = new THREE.MeshStandardMaterial({
-    map: tex, bumpMap: tex, bumpScale: 0.55,
-    roughnessMap: tex, metalness: 0.70, roughness: 0.52,
-    emissive: 0x3a1e08, emissiveMap: tex, emissiveIntensity: 0.42,
-    envMapIntensity: 1.35, side: THREE.DoubleSide
+    map: tex, bumpMap: tex, bumpScale: 0.10,
+    metalness: 0.88, roughness: 0.30,
+    emissive: 0x9a6a30, emissiveMap: tex, emissiveIntensity: 0.55,
+    envMapIntensity: 1.7, side: THREE.DoubleSide
   });
   const gong = new THREE.Mesh(geo, mat);
   const pivot = new THREE.Group();          // 悬挂摆动轴在锣顶
@@ -672,7 +682,7 @@ try {
           posAttr.setZ(i, base[i * 3 + 2] + hit.amp * (wave + breathe));
         }
         posAttr.needsUpdate = true; geo.computeVertexNormals();
-        mat.envMapIntensity = 1.35 + decay * 0.4;   // 碎光闪烁
+        mat.envMapIntensity = 1.7 + decay * 0.4;   // 碎光闪烁
       }
     }
     renderer.render(scene, camera);
