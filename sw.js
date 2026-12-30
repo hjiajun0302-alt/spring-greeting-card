@@ -1,5 +1,5 @@
-const C='card-v1';
-self.addEventListener('install',e=>self.skipWaiting());
+const C='card-v2';
+self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(['assets/three-a.js','assets/three-b.js','assets/three-c.js','assets/three-d.js','assets/three-e.js','choose.html']).catch(()=>{})));});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{
   if(e.request.method!=='GET'||new URL(e.request.url).origin!==location.origin)return;
