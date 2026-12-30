@@ -172,7 +172,7 @@ function buildFace(){
   x.drawImage(im,(FW-im.width*s)/2,(FH-im.height*s)/2,im.width*s,im.height*s);
   // 右侧留白罩一层暖纸色，保证字可读（仍透纤维）
   const g=x.createLinearGradient(FW*.34,0,FW*.62,0);
-  g.addColorStop(0,'rgba(246,238,218,0)'); g.addColorStop(1,'rgba(246,238,218,.55)');
+  g.addColorStop(0,'rgba(246,238,218,0)'); g.addColorStop(1,'rgba(248,241,222,.86)');
   x.fillStyle=g; x.fillRect(FW*.34,0,FW*.66,FH);
   // 骨影透纸：每根骨位一道柔影竖线（UV 空间即放射骨影）
   for(let i=0;i<RIBS;i++){
@@ -180,32 +180,32 @@ function buildFace(){
     bg.addColorStop(0,'rgba(120,84,44,0)'); bg.addColorStop(.5,'rgba(120,84,44,.13)'); bg.addColorStop(1,'rgba(120,84,44,0)');
     x.fillStyle=bg; x.fillRect(bx-16,0,32,FH);
   }
-  const ink='#2e2118';
+  const ink='#1d130b';
   // 竖排题字（右）
   x.fillStyle=ink; x.textAlign='center'; x.textBaseline='middle';
   x.font='900 84px "Noto Serif SC","Songti SC",serif';
   [...'新春大吉'].forEach((ch,i)=>x.fillText(ch,1596,128+i*102));
   // 祝福块
   x.textAlign='left';
-  x.font='700 62px "Noto Serif SC","Songti SC",serif'; x.fillStyle=ink;
-  x.fillText('给爸爸妈妈：',742,168);
-  x.font='700 33px "Noto Serif SC","Songti SC",serif'; x.fillStyle='#8c3a2b';
-  x.fillText('团 团 圆 圆 · 灯 火 可 亲',746,240);
-  x.font='400 45px "Noto Serif SC","Songti SC",serif'; x.fillStyle=ink;
-  const per=15, lines=[];
+  x.font='900 84px "Noto Serif SC","Songti SC",serif'; x.fillStyle=ink;
+  x.fillText('给爸爸妈妈：',660,160);
+  x.font='700 48px "Noto Serif SC","Songti SC",serif'; x.fillStyle='#8c3a2b';
+  x.fillText('团 团 圆 圆 · 灯 火 可 亲',664,236);
+  x.font='700 72px "Noto Serif SC","Songti SC",serif'; x.fillStyle=ink;
+  const per=10, lines=[];
   for(let i=0;i<BLESS.length;i+=per) lines.push(BLESS.slice(i,i+per));
   lines.forEach((ln,i)=>{
-    const y=336+i*76;
-    if(i===0) justifyLine(x,ln,742+90,y,762-90);            // 首行缩进两字符
-    else if(i<lines.length-1) justifyLine(x,ln,742,y,762); // 两端对齐
-    else x.fillText(ln,742,y);
+    const y=326+i*102;
+    if(i===0) justifyLine(x,ln,660+144,y,860-144);            // 首行缩进两字符
+    else if(i<lines.length-1) justifyLine(x,ln,660,y,860); // 两端对齐
+    else x.fillText(ln,660,y);
   });
-  x.font='700 40px "Noto Serif SC","Songti SC",serif'; x.textAlign='right';
-  x.fillText('新春大吉 —— 孩子敬上',1504,336+lines.length*76+8);
+  x.font='700 48px "Noto Serif SC","Songti SC",serif'; x.textAlign='right';
+  x.fillText('新春大吉 —— 孩子敬上',1520,326+lines.length*102+4);
   // 照片窗（画心小窗）
   photoRects=[];
   const list=PHOTOS[tier];
-  const wins = tier==='b' ? [[905,725,350,350]]
+  const wins = tier==='b' ? [[985,812,300,300]]
     : tier==='c' ? [0,1,2,3].map(i=>[398+i*322,742,292,292]) : [];
   wins.forEach((r,i)=>{
     const p=imgs[list[i]]; if(!p) return;
@@ -505,8 +505,8 @@ $('soundBtn').onclick=e=>{ soundOn=!soundOn; e.target.textContent=soundOn?'声':
     const dirty=anim||drag||Math.abs(progress-(loop._lp??-9))>.0001||sealP!==loop._ls;
     if(!dirty) return;
     updatePaper(Math.min(progress,1),t/1000); loop._lp=progress; loop._ls=sealP;
-    fan.rotation.x=-.05+.03*progress;
-    camera.position.z=9.9-.8*progress;
+    fan.rotation.x=-.02+.02*progress;
+    camera.position.z=9.9-1.7*progress;
     camera.lookAt(0,.15,0);
     if(tassel) tassel.rotation.z=Math.sin(t/900)*.07*(1+progress);
     renderer.render(scene,camera);
