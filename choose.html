@@ -51,4 +51,14 @@ function apply(){document.querySelectorAll('.tier').forEach(b=>b.classList.toggl
 document.querySelectorAll('.card').forEach(a=>a.href=a.dataset.href+'?t='+tier+'&from=choose');}
 document.querySelectorAll('.tier').forEach(b=>b.onclick=()=>{tier=b.dataset.t;apply();});
 apply();
+</script><script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});</script><div id="ld" style="display:none;position:fixed;inset:0;background:rgba(20,12,8,.72);z-index:99;color:#f5e6c8;align-items:center;justify-content:center;font-size:18px;letter-spacing:.2em">正在打开…</div>
+<script>
+const pf=new Set();
+function prefetch(h){if(pf.has(h))return;pf.add(h);const l=document.createElement('link');l.rel='prefetch';l.href=h;document.head.appendChild(l);}
+document.querySelectorAll('a[href]').forEach(a=>{
+  const go=()=>prefetch(a.href);
+  a.addEventListener('pointerdown',go,{passive:true});
+  a.addEventListener('mouseenter',go);
+  a.addEventListener('click',()=>{document.getElementById('ld').style.display='flex';});
+});
 </script></body></html>
