@@ -133,7 +133,11 @@ body.elder .bar button{min-height:52px}
 
 /* v3判词修：内页照片按实际比例完整显示，竖图竖框不裁脸 */
 #inner{height:auto;top:0}
-#photoArea .single{width:min(46vw,158px);margin:0 auto}
+#photoArea .single{width:min(38vw,132px);margin:0 auto}
+#inner{padding:18px 22px 16px;overflow:hidden}
+#inner .body{margin-top:10px}
+#photoArea{margin-top:10px}#photoArea .caption{margin-top:6px}
+#inner .divider{padding-top:10px}#inner .foot{margin-top:8px}
 #photoArea .single img{width:100%;height:auto;aspect-ratio:3/4;object-fit:contain;background:#fffdf4}
 #photoArea .grid figure img{height:auto;aspect-ratio:3/4;object-fit:contain;background:#fffdf4}
 #peek img{height:auto;aspect-ratio:3/4;object-fit:contain}
@@ -147,7 +151,7 @@ body.elder #photoArea .single img,body.elder #photoArea .grid img{height:auto}
 }
 
 /* 翻页补回：封面绕左书脊真翻，内页在封面下被逐步露出 */
-#bookOuter{position:fixed;z-index:7;left:50%;top:47%;width:min(86vw,372px);height:min(76dvh,548px);
+#bookOuter{position:fixed;z-index:7;left:50%;top:48%;width:min(86vw,372px);height:min(84dvh,560px);
  opacity:0;pointer-events:none;perspective:1600px;will-change:transform,opacity}
 #book{position:absolute;inset:0;transform-style:preserve-3d}
 #book .pages{position:absolute;inset:3px -7px -5px 5px;border-radius:10px;z-index:0;
@@ -613,7 +617,7 @@ function renderBook(){
   const closed=0.8,open=1;
   const growScale=0.44+(closed-0.44)*dissolveP;
   const scale=growScale+(open-growScale)*fp;
-  const rot=-4+( -1.2+4)*dissolveP + 0.6*fp;
+  const rot=-4+2.8*dissolveP + 1.2*fp;
   bookOuter.style.opacity=bookOpacity;
   bookOuter.style.transform=`translate(-50%,-50%) rotate(${rot.toFixed(2)}deg) scale(${scale.toFixed(3)})`;
   const w=bookOuter.offsetWidth||340;
