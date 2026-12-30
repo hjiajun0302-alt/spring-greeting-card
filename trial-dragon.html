@@ -180,7 +180,7 @@ const NJ=11; /* 龙头 + 9 节龙身 + 龙尾 */
 let joints=[],head={x:0,y:0,vx:0,vy:0,ang:0,face:1};
 let pointer=null,lastPointerT=0;
 let state='seek'; /* seek | auto | dotting | final */
-let eyeOpen=0.62,lit=0,sparkle=0.35,pearlFlare=0;
+let eyeOpen=0.88,lit=0,sparkle=0.35,pearlFlare=0;
 let autoT=0,dotT=0,finalT=0,startT=performance.now();
 let beardLag={x:0,y:0};
 let particles=[],dust=[];
@@ -213,7 +213,7 @@ function finalPose(){
 function resetDragon(){
  joints=startPose();
  head={x:joints[0].x,y:joints[0].y,vx:0,vy:0,ang:0,face:1};
- state='seek';eyeOpen=0.62;lit=0;sparkle=0.35;pearlFlare=0;particles=[];
+ state='seek';eyeOpen=0.88;lit=0;sparkle=0.35;pearlFlare=0;particles=[];
  document.documentElement.style.setProperty('--lit','0');
  $('restartBtn').style.display='none';
  setHint('动一动，带龙头去寻龙珠','也可以轻点任意处，龙会自己游一圈');
@@ -361,7 +361,7 @@ function stepDragon(t,dt){
  }else if(state==='dotting'){
   dotT+=dt;
   const k=Math.min(1,dotT/1500),e=1-Math.pow(1-k,3);
-  eyeOpen=0.62+0.38*e;lit=e;sparkle=0.35+0.65*e;
+  eyeOpen=0.88+0.12*e;lit=e;sparkle=0.35+0.65*e;
   pearlFlare=Math.sin(Math.min(1,k*1.15)*Math.PI);
   document.documentElement.style.setProperty('--lit',String(e));
   if(k>=1){state='final';finalT=0;pearlFlare=0.25;
@@ -538,8 +538,8 @@ function drawSegment(rp,i,t,pearl){
    const phase=i*7.3+row*3.1+col*1.7;
    const tw=0.5+0.5*Math.sin(t*0.0045+phase*2.7);
    const distK=0.72+0.28*Math.exp(-Math.hypot(pearl.x-p.x,pearl.y-p.y)/(W*0.55));
-   const bright=(0.10+spec*(0.85+0.35*lit)+tw*0.5*sparkle*(0.2+spec))*distK;
-   const gold=((i*13+row*7+col*5)%9)===0;
+   const bright=(0.22+spec*(1.05+0.4*lit)+tw*0.55*sparkle*(0.25+spec))*distK;
+   const gold=((i*13+row*7+col*5)%5)===0;
    const base=gold?[246,201,110]:[216,64,42];
    const dark=gold?[146,98,30]:[110,22,14];
    const c=lerpC(dark,base,Math.min(1,bright));
@@ -642,7 +642,7 @@ function drawHead(t,pearl){
   const hg=ctx.createLinearGradient(0,0,-s*0.7,-s*0.5);
   hg.addColorStop(0,'#c98f3a');hg.addColorStop(1,'#f6d98c');
   ctx.strokeStyle=hg;ctx.lineCap='round';
-  ctx.lineWidth=s*0.11;ctx.beginPath();ctx.moveTo(0,0);
+  ctx.lineWidth=s*0.15;ctx.beginPath();ctx.moveTo(0,0);
   ctx.quadraticCurveTo(-s*0.34,-s*0.34,-s*0.62,-s*0.44);ctx.stroke();
   ctx.lineWidth=s*0.07;ctx.beginPath();ctx.moveTo(-s*0.30,-s*0.28);
   ctx.quadraticCurveTo(-s*0.42,-s*0.52,-s*0.36,-s*0.72);ctx.stroke();
@@ -701,12 +701,21 @@ function drawHead(t,pearl){
  for(const sgn of[-1,1]){ctx.beginPath();
   ctx.ellipse(s*0.80,-s*0.16+sgn*s*0.085,s*0.045,s*0.032,sgn*0.5,0,7);ctx.fill();}
  /* 微笑嘴（不露牙） */
+ ctx.fillStyle='#5e140c';ctx.beginPath();
+ ctx.ellipse(s*0.56,s*0.30,s*0.30,s*0.17,0.06,0,7);ctx.fill();
+ ctx.fillStyle='#b23a2a';ctx.beginPath();
+ ctx.ellipse(s*0.54,s*0.38,s*0.20,s*0.085,0.05,0,7);ctx.fill();
+ ctx.fillStyle='#fff6e0';
+ for(const fx of[0.34,0.46,0.62,0.76]){ctx.beginPath();
+  ctx.moveTo(s*fx,s*0.185);ctx.lineTo(s*(fx+0.055),s*0.185);ctx.lineTo(s*(fx+0.026),s*0.30);ctx.closePath();ctx.fill();}
+ for(const fx of[0.42,0.66]){ctx.beginPath();
+  ctx.moveTo(s*fx,s*0.45);ctx.lineTo(s*(fx+0.05),s*0.45);ctx.lineTo(s*(fx+0.024),s*0.345);ctx.closePath();ctx.fill();}
  ctx.strokeStyle='#7a2a16';ctx.lineWidth=Math.max(2.4,s*0.035);ctx.lineCap='round';
- ctx.beginPath();ctx.arc(s*0.52,s*0.16,s*0.30,Math.PI*0.18,Math.PI*0.72);ctx.stroke();
+ ctx.beginPath();ctx.ellipse(s*0.56,s*0.30,s*0.30,s*0.17,0.06,Math.PI*0.05,Math.PI*0.95);ctx.stroke();
  ctx.strokeStyle='rgba(255,190,140,.8)';ctx.lineWidth=Math.max(1.6,s*0.022);
  ctx.beginPath();ctx.arc(s*0.52,s*0.20,s*0.30,Math.PI*0.30,Math.PI*0.62);ctx.stroke();
  /* 腮红 */
- ctx.fillStyle='rgba(244,130,90,.4)';
+ ctx.fillStyle='rgba(244,130,90,0)';
  ctx.beginPath();ctx.ellipse(s*0.16,s*0.30,s*0.14,s*0.09,0.2,0,7);ctx.fill();
  /* 额上明镜饰 */
  const mg=ctx.createRadialGradient(s*0.06,-s*0.62,1,s*0.10,-s*0.58,s*0.14);
@@ -720,8 +729,8 @@ function drawHead(t,pearl){
  /* 眉毛纤维 */
  ctx.save();ctx.lineCap='round';
  for(const[ex,ey,er]of[[s*0.34,-s*0.27,s*0.20],[-s*0.08,-s*0.33,s*0.16]]){
-  ctx.strokeStyle='rgba(250,238,210,.88)';ctx.lineWidth=er*0.2;
-  ctx.beginPath();ctx.arc(ex,ey-er*0.12,er*1.12,Math.PI*1.14,Math.PI*1.86);ctx.stroke();
+  ctx.strokeStyle='rgba(250,238,210,.95)';ctx.lineWidth=er*0.34;
+  ctx.beginPath();ctx.moveTo(ex-er*1.25,ey-er*1.02);ctx.quadraticCurveTo(ex,ey-er*1.38,ex+er*1.3,ey-er*0.62);ctx.stroke();
   for(let i=0;i<11;i++){
    const k=i/10,a=Math.PI*(1.12+k*0.76);
    const rx=ex+Math.cos(a)*er*1.06,ry=ey+Math.sin(a)*er*1.06;
