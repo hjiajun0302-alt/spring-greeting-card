@@ -44,11 +44,11 @@ body.lit .winDark{opacity:0}
 #tubeWrap{position:fixed;left:50%;bottom:9.5vh;transform:translateX(-50%);z-index:8;width:104px;cursor:pointer;transition:opacity .8s,transform .8s}
 body.final #tubeWrap{opacity:0;pointer-events:none;transform:translateX(-50%) translateY(26px)}
 #tube{position:relative;width:104px;height:148px;border-radius:10px 10px 6px 6px;overflow:hidden;
- background:linear-gradient(90deg,rgba(0,0,0,.5),rgba(255,196,140,.2) 26%,rgba(255,220,170,.32) 44%,rgba(0,0,0,.14) 72%,rgba(0,0,0,.55)),
+ background:repeating-linear-gradient(90deg,rgba(255,220,180,.05) 0 2px,transparent 2px 5px),repeating-linear-gradient(0deg,rgba(0,0,0,.06) 0 1px,transparent 1px 4px),linear-gradient(90deg,rgba(0,0,0,.52),rgba(255,196,140,.22) 24%,rgba(255,226,180,.38) 42%,rgba(255,196,140,.10) 58%,rgba(0,0,0,.16) 76%,rgba(0,0,0,.58)),
  var(--tex-red) center/cover #9e2c1f;
  box-shadow:0 18px 34px rgba(2,4,18,.65),inset 0 0 0 1px rgba(255,205,150,.25)}
-#tube::before{content:"";position:absolute;left:0;right:0;top:0;height:16px;
- background:linear-gradient(180deg,#3a2412,#241407 70%,#120a03);border-bottom:2px solid rgba(246,207,130,.55)}
+#tube::before{content:"";position:absolute;left:2px;right:2px;top:0;height:17px;border-radius:50%/100%;
+ background:radial-gradient(50% 100% at 50% 0,#0d0602 55%,#3a2412 82%,#6b4a26 96%);box-shadow:inset 0 -3px 5px rgba(0,0,0,.8),0 2px 3px rgba(255,210,150,.28);border-bottom:2px solid rgba(246,207,130,.55)}
 #tube::after{content:"";position:absolute;left:0;right:0;bottom:0;height:12px;background:linear-gradient(180deg,transparent,rgba(0,0,0,.5))}
 #tube .fuLabel{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%) rotate(45deg);
  width:56px;height:56px;background:linear-gradient(150deg,#b23a28,#8c261b);border:2px solid rgba(246,207,130,.85);
@@ -61,9 +61,9 @@ body.final #tubeWrap{opacity:0;pointer-events:none;transform:translateX(-50%) tr
 #title .t1{font-weight:900;font-size:clamp(22px,4.6vw,34px);letter-spacing:.3em;text-indent:.3em;color:#fbeecb;text-shadow:0 2px 18px rgba(4,8,30,.9)}
 #title .t2{margin-top:8px;font-size:13.5px;font-weight:700;letter-spacing:.42em;text-indent:.42em;color:rgba(246,232,200,.78)}
 body.final #title,body.busy #title{opacity:0}
-#hint{position:fixed;z-index:9;left:50%;transform:translateX(-50%);width:max-content;max-width:92vw;padding:7px 18px;border-radius:18px;background:rgba(6,10,34,.55);;bottom:calc(env(safe-area-inset-bottom,0px) + 30vh);text-align:center;
+#hint{position:fixed;z-index:9;left:50%;transform:translateX(-50%);width:max-content;max-width:92vw;padding:7px 18px;border-radius:18px;background:rgba(6,10,34,.55);;bottom:calc(env(safe-area-inset-bottom,0px) + 43vh);text-align:center;
  font-size:14.5px;font-weight:700;letter-spacing:.24em;text-indent:.24em;color:#fff3da;text-shadow:0 2px 12px rgba(2,4,18,.95);pointer-events:none;transition:opacity .5s}
-body.buyer #hint{bottom:calc(env(safe-area-inset-bottom,0px) + 30vh)}
+body.buyer #hint{bottom:calc(env(safe-area-inset-bottom,0px) + 43vh)}
 body.final #hint{opacity:0}
 /* 祝福卡：窗里展开 */
 #card{position:fixed;z-index:10;left:50%;bottom:15vh;width:min(92vw,540px);max-height:72vh;overflow:auto;
@@ -347,12 +347,16 @@ function launchHeart(){
   rocket={x:W/2+side*W*.06,y:H*.86,vx:(cx-(W/2+side*W*.06))/.8,vy:(cy-H*.86)/.8,t:0,dur:.8,heart:{cx,cy,size}};
   whistle(.75);
 }
+function fusePoint(k){ /* k=0 引线尖端 → 1 筒口，坐标取自引线路径本身 */
+  const p=$('fusePath'),svg=$('fuseSvg'),r=svg.getBoundingClientRect(),L=p.getTotalLength();
+  const pt=p.getPointAtLength(L*(1-k));
+  return{x:r.left+pt.x/70*r.width,y:r.top+pt.y/52*r.height};
+}
 function ignite(){
   if(state!=='idle')return;audio();state='fuse';stateT=now();hiss(1.05);
   document.body.classList.add('busy');
   $('hint').textContent='引线烧着了……';
-  const r=$('tubeWrap').getBoundingClientRect();
-  fuseSpark={x:r.left+r.width/2+3,y:r.top-40};
+  fuseSpark=fusePoint(0);
   smokes.push({x:fuseSpark.x,y:fuseSpark.y,r:8,vr:14,a:.16,life:0,max:2.2,vx:6});
 }
 function doLaunch(){
@@ -431,8 +435,9 @@ function stepFrame(t,dt,draw){
     ctx.globalCompositeOperation='source-over';ctx.fillStyle=gr;
     ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,6.29);ctx.fill();
     ctx.globalCompositeOperation='lighter';}
-  /* 引线火花 */
+  /* 引线火花：火点贴引线端，沿线往筒口烧 */
   if(draw&&state==='fuse'&&fuseSpark){
+    fuseSpark=fusePoint(clamp((t-stateT)/1.05,0,1));
     for(let i=0;i<7;i++){const a=rand(0,6.28),sp=rand(30,150);
       parts.push({kind:'spark',x:fuseSpark.x,y:fuseSpark.y,z:0,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-40,
         phase:'ember',t:0,delay:0,spr:Math.random()<.7?'amber':'white',size:rand(3,5.5),
