@@ -30,21 +30,22 @@ body{overflow:hidden;font-family:"Noto Serif SC","Songti SC","STSong",serif;colo
 #poster.gone{opacity:0;pointer-events:none}
 #stage{position:fixed;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;perspective:1500px}
 /* 灯笼 */
-.lantern{position:absolute;top:2.2vh;width:calc(var(--dw)*.19);aspect-ratio:1.12;z-index:5;pointer-events:none;
+.lantern{position:absolute;top:2.2vh;width:calc(var(--dw)*.19);aspect-ratio:.94;z-index:5;pointer-events:none;
  transform-origin:50% -30px;will-change:transform;animation:sway 5.2s ease-in-out infinite alternate}
 .lantern.l{left:calc(50% - var(--dw)*.72)}.lantern.r{right:calc(50% - var(--dw)*.72);animation-delay:-2.6s}
 @keyframes sway{from{transform:rotate(1.6deg)}to{transform:rotate(-1.6deg)}}
 .lantern .cord{position:absolute;left:50%;top:-46px;width:2px;height:48px;background:linear-gradient(#2c2016,#57402a)}
 .lantern .body{position:absolute;inset:8% 0 14%;border-radius:50%;
- background:repeating-linear-gradient(90deg,transparent 0 9px,rgba(120,16,4,.28) 9px 11px),radial-gradient(60% 55% at 50% 46%,rgba(255,196,110,.95),rgba(255,140,60,.55) 46%,transparent 72%),
- linear-gradient(rgba(255,170,90,.18),rgba(90,10,4,.34)),var(--tex-red) center/cover #b02a18;
- box-shadow:0 0 30px 6px rgba(255,150,60,.4),inset -14px 0 22px rgba(80,8,2,.5),inset 12px 0 20px rgba(255,190,120,.35)}
+ background:repeating-linear-gradient(90deg,rgba(90,10,4,.42) 0 1.6px,rgba(255,205,140,.20) 1.6px 3px,transparent 3px 8px),radial-gradient(46% 42% at 50% 47%,rgba(255,226,160,1),rgba(255,166,80,.78) 52%,rgba(255,120,50,.18) 78%,transparent 92%),
+ linear-gradient(rgba(255,180,100,.22),rgba(90,10,4,.38)),var(--tex-red) center/cover #b02a18;
+ box-shadow:0 0 44px 12px rgba(255,150,60,.5),inset -16px 0 24px rgba(80,8,2,.55),inset 13px 0 22px rgba(255,196,130,.42),inset 0 -12px 18px rgba(90,10,4,.5),inset 0 10px 16px rgba(255,210,150,.30)}
 .lantern .body::before,.lantern .body::after{content:"";position:absolute;left:18%;right:18%;height:7%;border-radius:3px;
- background:linear-gradient(180deg,#e8c476,#8a6428)}
+ background:repeating-linear-gradient(90deg,rgba(90,58,16,.5) 0 2px,transparent 2px 6px),linear-gradient(180deg,#f2d68e,#a97c34 60%,#7a551f);box-shadow:0 1px 4px rgba(0,0,0,.45)}
 .lantern .body::before{top:-3%}.lantern .body::after{bottom:-3%}
-.lantern .tassel{position:absolute;left:50%;bottom:-30%;width:15px;height:32%;border-radius:0 0 6px 6px;transform:translateX(-50%);
- background:repeating-linear-gradient(90deg,#d84a30 0 2px,#8c2415 2px 3px);box-shadow:0 0 6px rgba(255,150,60,.5)}
-@media(max-width:760px){.lantern{top:66px;width:calc(var(--dw)*.15)}.lantern.l{left:2vw}.lantern.r{right:2vw}}
+.lantern .tassel{position:absolute;left:50%;bottom:-34%;width:17px;height:36%;border-radius:0 0 7px 7px;transform:translateX(-50%);
+ background:linear-gradient(180deg,rgba(255,190,120,.35),transparent 30%),repeating-linear-gradient(90deg,#e0563a 0 1.6px,#7e1e10 1.6px 3px);box-shadow:0 0 8px rgba(255,150,60,.55)}
+.lantern .tassel::before{content:"";position:absolute;left:50%;top:-7px;width:9px;height:9px;border-radius:50%;transform:translateX(-50%);background:radial-gradient(circle at 36% 30%,#ffe9b0,#c9963c 70%,#8a6428)}
+@media(max-width:760px){.lantern{top:44px;width:calc(var(--dw)*.21)}.lantern.l{left:2vw}.lantern.r{right:2vw}}
 /* 门整体 */
 #doorWrap{position:relative;width:var(--dw);height:calc(var(--dw)*1.58);margin-top:-3.2vh;transform-style:preserve-3d}
 #stepStone{position:absolute;left:-4%;right:-4%;bottom:-3.4%;height:4.6%;border-radius:4px;z-index:1;
